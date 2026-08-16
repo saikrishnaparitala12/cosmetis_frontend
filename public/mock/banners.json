@@ -1,0 +1,5 @@
+[
+  { "id": "b1", "title": "Beauty Bonanza", "subtitle": "Up to 50% off on top brands", "image": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&q=70", "cta": "Shop Now", "href": "/category/makeup", "bg": "#FFE0EC" },
+  { "id": "b2", "title": "Skin Loves", "subtitle": "New arrivals from The Ordinary, Minimalist & more", "image": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=900&q=70", "cta": "Explore", "href": "/category/skin", "bg": "#FFF3E0" },
+  { "id": "b3", "title": "Fragrance Fest", "subtitle": "Flat 30% off", "image": "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&q=70", "cta": "Buy Now", "href": "/category/fragrance", "bg": "#E8F5E9" }
+]

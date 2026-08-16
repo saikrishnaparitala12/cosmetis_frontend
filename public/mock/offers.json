@@ -1,0 +1,5 @@
+[
+  { "id": "o1", "label": "FREE SHIPPING", "detail": "on orders above 299" },
+  { "id": "o2", "label": "EXTRA 10% OFF", "detail": "code NYKAA10 on prepaid" },
+  { "id": "o3", "label": "BUY 2 GET 1", "detail": "on selected lipsticks" }
+]

@@ -1,0 +1,10 @@
+[
+  { "id": "maybelline", "name": "Maybelline", "logo": "https://logo.clearbit.com/maybelline.com" },
+  { "id": "lakme", "name": "Lakme", "logo": "https://logo.clearbit.com/lakmeindia.com" },
+  { "id": "loreal", "name": "L'Oreal Paris", "logo": "https://logo.clearbit.com/loreal-paris.com" },
+  { "id": "mac", "name": "M.A.C", "logo": "https://logo.clearbit.com/maccosmetics.com" },
+  { "id": "nykaa", "name": "Nykaa", "logo": "https://logo.clearbit.com/nykaa.com" },
+  { "id": "the-ordinary", "name": "The Ordinary", "logo": "https://logo.clearbit.com/theordinary.com" },
+  { "id": "minimalist", "name": "Minimalist", "logo": "https://logo.clearbit.com/beminimalist.co" },
+  { "id": "plum", "name": "Plum", "logo": "https://logo.clearbit.com/plumgoodness.com" }
+]

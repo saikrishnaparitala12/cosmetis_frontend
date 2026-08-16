@@ -1,0 +1,155 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
+import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { categoriesApi, productsApi } from "@/lib/api";
+import { ProductGrid } from "@/features/products/components/ProductGrid";
+
+export const Route = createFileRoute("/category/$slug")({
+  component: CategoryPage,
+});
+
+const SORT_OPTIONS = [
+  { label: "Relevance", value: "relevance" },
+  { label: "Price: Low to High", value: "price_asc" },
+  { label: "Price: High to Low", value: "price_desc" },
+  { label: "Rating", value: "rating" },
+  { label: "Newest", value: "newest" },
+];
+
+function CategoryPage() {
+  const { slug } = Route.useParams();
+  const [sort, setSort] = useState("relevance");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000]);
+
+  const cat = useQuery({
+    queryKey: ["category", slug],
+    queryFn: () => categoriesApi.getBySlug(slug),
+  });
+  const items = useQuery({
+    queryKey: ["products", "category", slug],
+    queryFn: () => productsApi.getByCategory(slug),
+  });
+
+  const sorted = useMemo(() => {
+    const list = (items.data ?? []).filter(
+      (p) => (p.sale_price ?? p.price ?? 0) >= priceRange[0] && (p.sale_price ?? p.price ?? 0) <= priceRange[1],
+    );
+    if (sort === "price_asc") return [...list].sort((a, b) => (a.sale_price ?? a.price ?? 0) - (b.sale_price ?? b.price ?? 0));
+    if (sort === "price_desc") return [...list].sort((a, b) => (b.sale_price ?? b.price ?? 0) - (a.sale_price ?? a.price ?? 0));
+    if (sort === "rating") return [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    return list;
+  }, [items.data, sort, priceRange]);
+
+  return (
+    <div className="bg-white min-h-full">
+      <div className="mx-auto max-w-7xl px-4 py-4 md:px-6">
+        {/* Breadcrumb */}
+        <nav className="mb-3 flex items-center gap-1 text-xs text-[#727272]">
+          <Link to="/" className="hover:text-[#00AFEF]">Home</Link>
+          <ChevronRight className="h-3 w-3" />
+          <Link to="/categories" className="hover:text-[#00AFEF]">Categories</Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-[#1D1D1D] capitalize">{cat.data?.name ?? slug}</span>
+        </nav>
+
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h1 className="text-lg font-extrabold text-[#1D1D1D] md:text-2xl capitalize">{cat.data?.name ?? slug}</h1>
+            <p className="text-xs text-[#727272]">{sorted.length} products</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {/* Sort */}
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="hidden md:block rounded-lg border border-[#E6E8E7] bg-white px-3 py-2 text-xs font-medium text-[#1D1D1D] outline-none focus:border-[#00AFEF]"
+            >
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            {/* Filter button */}
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-[#E6E8E7] px-3 py-2 text-xs font-medium text-[#1D1D1D] hover:border-[#00AFEF]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Filter & Sort
+            </button>
+          </div>
+        </div>
+
+        {/* Sort pills — mobile */}
+        <div className="scrollbar-none mb-4 flex gap-2 overflow-x-auto md:hidden">
+          {SORT_OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              onClick={() => setSort(o.value)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${sort === o.value ? "border-[#00AFEF] bg-[#00AFEF] text-white" : "border-[#E6E8E7] bg-white text-[#727272]"}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+
+        <ProductGrid products={sorted} />
+      </div>
+
+      {/* Filter drawer */}
+      {filterOpen && (
+        <div className="fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setFilterOpen(false)} />
+          <div className="absolute inset-y-0 right-0 flex w-72 flex-col bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E6E8E7] px-4 py-3">
+              <h3 className="text-sm font-bold text-[#1D1D1D]">Filter & Sort</h3>
+              <button onClick={() => setFilterOpen(false)} className="grid h-8 w-8 place-items-center text-[#727272]">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
+              {/* Sort */}
+              <div>
+                <p className="mb-2 text-xs font-bold text-[#1D1D1D]">Sort By</p>
+                <div className="flex flex-col gap-1.5">
+                  {SORT_OPTIONS.map((o) => (
+                    <button
+                      key={o.value}
+                      onClick={() => setSort(o.value)}
+                      className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${sort === o.value ? "border-[#00AFEF] bg-[#EBF5FF] text-[#00AFEF]" : "border-[#E6E8E7] text-[#727272]"}`}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {/* Price range */}
+              <div>
+                <p className="mb-2 text-xs font-bold text-[#1D1D1D]">Price Range</p>
+                <p className="text-xs text-[#727272] mb-2">₹{priceRange[0]} – ₹{priceRange[1]}</p>
+                <input
+                  type="range"
+                  min={0}
+                  max={5000}
+                  step={100}
+                  value={priceRange[1]}
+                  onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                  className="w-full accent-[#00AFEF]"
+                />
+              </div>
+            </div>
+            <div className="border-t border-[#E6E8E7] p-4">
+              <button
+                onClick={() => setFilterOpen(false)}
+                className="w-full rounded-xl bg-[#00AFEF] py-3 text-sm font-bold text-white"
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

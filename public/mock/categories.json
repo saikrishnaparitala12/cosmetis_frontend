@@ -1,0 +1,10 @@
+[
+  { "id": "makeup", "slug": "makeup", "name": "Makeup", "image": "https://images.unsplash.com/photo-1522335789203-aaa2f6b6f0e5?w=200&q=70", "color": "#FFD1DC" },
+  { "id": "skin", "slug": "skin", "name": "Skin", "image": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=200&q=70", "color": "#FFE8CC" },
+  { "id": "hair", "slug": "hair", "name": "Hair", "image": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=200&q=70", "color": "#FDE2E4" },
+  { "id": "fragrance", "slug": "fragrance", "name": "Fragrance", "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?w=200&q=70", "color": "#E2ECE9" },
+  { "id": "bath-body", "slug": "bath-body", "name": "Bath & Body", "image": "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=200&q=70", "color": "#F0E5FF" },
+  { "id": "appliances", "slug": "appliances", "name": "Appliances", "image": "https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=200&q=70", "color": "#DCE7FF" },
+  { "id": "men", "slug": "men", "name": "Men", "image": "https://images.unsplash.com/photo-1621607512214-68297480165e?w=200&q=70", "color": "#D8E8E0" },
+  { "id": "mom-baby", "slug": "mom-baby", "name": "Mom & Baby", "image": "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=200&q=70", "color": "#FFE3EC" }
+]
