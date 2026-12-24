@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
+import { apiUrl } from "@/lib/api/config";
 
 export interface User {
   id: string;
@@ -37,12 +38,10 @@ interface AdminAuthContextType {
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
-
 const adminAuthApi = {
   login: async (credentials: LoginRequest): Promise<LoginResponse> => {
     try {
-      const { data } = await axios.post(`${API_BASE}/api/users/admin-login`, credentials);
+      const { data } = await axios.post(apiUrl("/api/users/admin-login"), credentials);
       return data;
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || "Login failed";
@@ -51,12 +50,12 @@ const adminAuthApi = {
   },
 
   setup2FA: async (payload: { email: string }) => {
-    const { data } = await axios.post(`${API_BASE}/api/users/2fa/setup`, payload);
+    const { data } = await axios.post(apiUrl("/api/users/2fa/setup"), payload);
     return data;
   },
 
   verify2FASetup: async (payload: LoginRequest) => {
-    const { data } = await axios.post(`${API_BASE}/api/users/2fa/verify-setup`, payload);
+    const { data } = await axios.post(apiUrl("/api/users/2fa/verify-setup"), payload);
     return data;
   },
 

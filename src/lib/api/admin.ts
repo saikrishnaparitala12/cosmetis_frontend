@@ -1,6 +1,5 @@
 import axios from "axios";
-
-const ADMIN_BASE = import.meta.env.VITE_API_BASE_URL || "";
+import { apiUrl, getApiBaseUrl } from "./config";
 
 const isBrowser = () => typeof window !== "undefined";
 
@@ -24,7 +23,7 @@ export function clearAdminToken() {
 export function getAdminClient() {
   const token = getAdminToken();
   return axios.create({
-    baseURL: ADMIN_BASE || "/",
+    baseURL: getApiBaseUrl() || "/",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -34,6 +33,6 @@ export function getAdminClient() {
 
 // Login with admin secret — matches the worker backend POST /admin/login
 export async function adminLogin(secret: string): Promise<string> {
-  const { data } = await axios.post(`${ADMIN_BASE}/admin/login`, { secret });
+  const { data } = await axios.post(apiUrl("/admin/login"), { secret });
   return (data.data?.token || data.token) as string;
 }

@@ -1,7 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import axios from "axios";
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+import { apiUrl } from "@/lib/api/config";
 
 export interface User {
   id: string;
@@ -66,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (phone: string, password: string) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post(`${API_BASE}/api/users/login`, { phone, password });
+      const { data } = await axios.post(apiUrl("/api/users/login"), { phone, password });
       if (!data.success) throw new Error(data.message || "Login failed");
       const { user: u, token: t } = data.data;
       setUser(u);
@@ -87,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (formData: RegisterData) => {
     setIsLoading(true);
     try {
-      const { data } = await axios.post(`${API_BASE}/api/users/register`, {
+      const { data } = await axios.post(apiUrl("/api/users/register"), {
         name:     formData.name,
         phone:    formData.phone,
         password: formData.password,
@@ -97,7 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!data.success) throw new Error(data.message || "Registration failed");
       // Auto-login after successful registration
       try {
-        const loginRes = await axios.post(`${API_BASE}/api/users/login`, {
+        const loginRes = await axios.post(apiUrl("/api/users/login"), {
           phone:    formData.phone,
           password: formData.password,
         });

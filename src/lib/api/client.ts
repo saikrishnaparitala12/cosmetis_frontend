@@ -1,21 +1,17 @@
 import axios, { AxiosInstance } from "axios";
+import { API_BASE_URL, getApiBaseUrl } from "./config";
 
 /**
- * API base URL.
- * For now we serve mock JSON files from /mock/*.json so the app works
- * end-to-end without a backend. When your real API is ready, set
- * VITE_API_BASE_URL and endpoints in each module (products.ts etc.)
- * to real routes (e.g. /products) instead of /mock/products.json.
+ * Shared API client for the backend configured through VITE_BACKEND_URL.
  */
-const RAW_BASE = import.meta.env.VITE_API_BASE_URL || "";
-export const API_BASE_URL = RAW_BASE.replace(/\/+$/, "");
+export { API_BASE_URL };
 
 let client: AxiosInstance | null = null;
 
 export function getApiClient(): AxiosInstance {
   if (!client) {
     client = axios.create({
-      baseURL: API_BASE_URL || "/",
+      baseURL: getApiBaseUrl() || "/",
       headers: { "Content-Type": "application/json" },
     });
   }

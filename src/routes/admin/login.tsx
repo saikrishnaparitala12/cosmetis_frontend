@@ -2,13 +2,12 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { ArrowLeft, Heart, KeyRound, LogIn, ShieldCheck } from "lucide-react";
 import axios from "axios";
+import { apiUrl } from "@/lib/api/config";
 import { setAdminToken, getAdminToken } from "@/lib/api/admin";
 
 export const Route = createFileRoute("/admin/login")({
   component: AdminLoginPage,
 });
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
 function AdminLoginPage() {
   const navigate = useNavigate();
@@ -26,7 +25,7 @@ function AdminLoginPage() {
     setError("");
     setLoading(true);
     try {
-      const { data } = await axios.post(`${API_BASE}/api/users/admin-login`, { email, token });
+      const { data } = await axios.post(apiUrl("/api/users/admin-login"), { email, token });
       if (!data.success) throw new Error(data.message || "Login failed");
       const jwt = data.data?.token;
       if (!jwt) throw new Error("No token received");
