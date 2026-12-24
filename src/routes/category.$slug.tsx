@@ -27,10 +27,29 @@ function CategoryPage() {
     queryKey: ["category", slug],
     queryFn: () => categoriesApi.getBySlug(slug),
   });
+
+  // Fetch all categories to find sub-categories of current category
+  const allCats = useQuery({
+    queryKey: ["categories"],
+    queryFn: categoriesApi.getAll,
+  });
+
   const items = useQuery({
     queryKey: ["products", "category", slug],
     queryFn: () => productsApi.getByCategory(slug),
   });
+
+  // Sub-categories of the current category
+  const subCategories = useMemo(() => {
+    if (!cat.data || !allCats.data) return [];
+    return allCats.data.filter((c) => c.parent_id === cat.data!.id);
+  }, [cat.data, allCats.data]);
+
+  // Parent category (if current is a sub-category)
+  const parentCategory = useMemo(() => {
+    if (!cat.data?.parent_id || !allCats.data) return null;
+    return allCats.data.find((c) => c.id === cat.data!.parent_id) ?? null;
+  }, [cat.data, allCats.data]);
 
   const sorted = useMemo(() => {
     const list = (items.data ?? []).filter(
@@ -46,13 +65,50 @@ function CategoryPage() {
     <div className="bg-white min-h-full">
       <div className="mx-auto max-w-7xl px-4 py-4 md:px-6">
         {/* Breadcrumb */}
-        <nav className="mb-3 flex items-center gap-1 text-xs text-[#727272]">
+        <nav className="mb-3 flex items-center gap-1 text-xs text-[#727272] flex-wrap">
           <Link to="/" className="hover:text-[#00AFEF]">Home</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/categories" className="hover:text-[#00AFEF]">Categories</Link>
+          {parentCategory && (
+            <>
+              <ChevronRight className="h-3 w-3" />
+              <Link to="/category/$slug" params={{ slug: parentCategory.slug }} className="hover:text-[#00AFEF]">
+                {parentCategory.name}
+              </Link>
+            </>
+          )}
           <ChevronRight className="h-3 w-3" />
           <span className="text-[#1D1D1D] capitalize">{cat.data?.name ?? slug}</span>
         </nav>
+
+        {/* Sub-categories rail — shown when current category has children */}
+        {subCategories.length > 0 && (
+          <div className="mb-4">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-xs font-bold text-[#1D1D1D]">Shop by {cat.data?.name}</p>
+            </div>
+            <div className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 md:grid md:grid-cols-8 md:overflow-visible lg:grid-cols-10">
+              {subCategories.map((sub) => (
+                <Link
+                  key={sub.id}
+                  to="/category/$slug"
+                  params={{ slug: sub.slug }}
+                  className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-[#E6E8E7] bg-white p-2 hover:border-[#00AFEF] hover:shadow-sm transition-all group w-[72px] md:w-auto"
+                >
+                  <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5] transition-transform group-hover:scale-105">
+                    {sub.image && (
+                      <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" loading="lazy" />
+                    )}
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#1D1D1D] text-center leading-tight">
+                    {sub.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-4 border-b border-[#F0F0F0]" />
+          </div>
+        )}
 
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -60,7 +116,6 @@ function CategoryPage() {
             <p className="text-xs text-[#727272]">{sorted.length} products</p>
           </div>
           <div className="flex items-center gap-2">
-            {/* Sort */}
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
@@ -70,7 +125,6 @@ function CategoryPage() {
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
-            {/* Filter button */}
             <button
               onClick={() => setFilterOpen(true)}
               className="flex items-center gap-1.5 rounded-lg border border-[#E6E8E7] px-3 py-2 text-xs font-medium text-[#1D1D1D] hover:border-[#00AFEF]"
@@ -109,7 +163,6 @@ function CategoryPage() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
-              {/* Sort */}
               <div>
                 <p className="mb-2 text-xs font-bold text-[#1D1D1D]">Sort By</p>
                 <div className="flex flex-col gap-1.5">
@@ -124,7 +177,6 @@ function CategoryPage() {
                   ))}
                 </div>
               </div>
-              {/* Price range */}
               <div>
                 <p className="mb-2 text-xs font-bold text-[#1D1D1D]">Price Range</p>
                 <p className="text-xs text-[#727272] mb-2">₹{priceRange[0]} – ₹{priceRange[1]}</p>

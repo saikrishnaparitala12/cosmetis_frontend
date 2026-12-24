@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B9D"/>
+      <stop offset="100%" style="stop-color:#C44569"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFE0EC"/>
+      <stop offset="100%" style="stop-color:#FFB3D1"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="32" fill="url(#bg)"/>
+  <!-- Flower petals -->
+  <ellipse cx="32" cy="18" rx="5" ry="9" fill="url(#petal)" opacity="0.95"/>
+  <ellipse cx="32" cy="46" rx="5" ry="9" fill="url(#petal)" opacity="0.95"/>
+  <ellipse cx="18" cy="32" rx="9" ry="5" fill="url(#petal)" opacity="0.95"/>
+  <ellipse cx="46" cy="32" rx="9" ry="5" fill="url(#petal)" opacity="0.95"/>
+  <ellipse cx="21" cy="21" rx="5" ry="9" fill="url(#petal)" opacity="0.85" transform="rotate(-45 21 21)"/>
+  <ellipse cx="43" cy="21" rx="5" ry="9" fill="url(#petal)" opacity="0.85" transform="rotate(45 43 21)"/>
+  <ellipse cx="21" cy="43" rx="5" ry="9" fill="url(#petal)" opacity="0.85" transform="rotate(45 21 43)"/>
+  <ellipse cx="43" cy="43" rx="5" ry="9" fill="url(#petal)" opacity="0.85" transform="rotate(-45 43 43)"/>
+  <!-- Center circle -->
+  <circle cx="32" cy="32" r="8" fill="#FF6B9D"/>
+  <circle cx="32" cy="32" r="5" fill="#FFE0EC"/>
+</svg>

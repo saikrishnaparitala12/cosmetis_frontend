@@ -29,6 +29,7 @@ function AdminProductsPage() {
   const [modal, setModal] = useState<{ open: boolean; item: Partial<Product> & { id?: string } }>({
     open: false, item: { ...EMPTY },
   });
+  const [selectedParentSlug, setSelectedParentSlug] = useState("");
   const [reviewModal, setReviewModal] = useState<{ open: boolean; productId: string; productName: string } | null>(null);
   const [newReview, setNewReview] = useState({ rating: 5, reviewer_name: "", title: "", body: "" });
 
@@ -85,16 +86,41 @@ function AdminProductsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "reviews", reviewModal?.productId] }),
   });
 
+  // parent categories only
+  const parentCats = categories.filter((c) => !c.parent_id);
+
+  // sub-categories of the currently selected parent
+  const selectedParent = parentCats.find((c) => c.slug === selectedParentSlug) ?? null;
+  const subCats = selectedParent
+    ? categories.filter((c) => c.parent_id === selectedParent.id)
+    : [];
+
   const f = modal.item;
   const set = (k: keyof typeof f, v: unknown) =>
     setModal((m) => ({ ...m, item: { ...m.item, [k]: v } }));
+
+  // When opening modal for edit, pre-fill selectedParentSlug from existing category
+  const openModal = (item: Partial<Product> & { id?: string }) => {
+    // find if the saved category slug is a sub-category, and if so set its parent
+    const existingCat = categories.find((c) => c.slug === (item.category as string));
+    if (existingCat?.parent_id) {
+      const parent = categories.find((c) => c.id === existingCat.parent_id);
+      setSelectedParentSlug(parent?.slug ?? "");
+    } else if (existingCat && !existingCat.parent_id) {
+      // saved as parent slug directly
+      setSelectedParentSlug(existingCat.slug);
+    } else {
+      setSelectedParentSlug("");
+    }
+    setModal({ open: true, item });
+  };
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Products</h1>
         <button
-          onClick={() => setModal({ open: true, item: { ...EMPTY } })}
+          onClick={() => { setSelectedParentSlug(""); openModal({ ...EMPTY }); }}
           className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
         >
           <Plus className="h-4 w-4" /> Add Product
@@ -136,7 +162,7 @@ function AdminProductsPage() {
                   <td className="px-4 py-2">{p.stock ?? 0}</td>
                   <td className="px-4 py-2">
                     <div className="flex gap-2">
-                      <button onClick={() => setModal({ open: true, item: { ...p } })} className="text-muted-foreground hover:text-foreground">
+                      <button onClick={() => openModal({ ...p })} className="text-muted-foreground hover:text-foreground">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
@@ -163,7 +189,7 @@ function AdminProductsPage() {
           <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">{f.id ? "Edit Product" : "Add Product"}</h2>
-              <button onClick={() => setModal({ open: false, item: { ...EMPTY } })}>
+              <button onClick={() => { setModal({ open: false, item: { ...EMPTY } }); setSelectedParentSlug(""); }}>
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -179,9 +205,9 @@ function AdminProductsPage() {
                 />
               </div>
 
-              {/* Brand dropdown */}
-              <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">Brand</label>
+              {/* 1. Brand */}
+              <div className="col-span-2">
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">Brand *</label>
                 <select
                   value={(f.brand as string) ?? ""}
                   onChange={(e) => set("brand", e.target.value)}
@@ -194,18 +220,49 @@ function AdminProductsPage() {
                 </select>
               </div>
 
-              {/* Category dropdown */}
+              {/* 2. Parent Category */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">Category</label>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">Category *</label>
                 <select
-                  value={(f.category as string) ?? ""}
-                  onChange={(e) => set("category", e.target.value)}
+                  value={selectedParentSlug}
+                  onChange={(e) => {
+                    setSelectedParentSlug(e.target.value);
+                    // reset sub-category when parent changes
+                    set("category", e.target.value);
+                  }}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">— Select Category —</option>
-                  {categories.map((c) => (
+                  {parentCats.map((c) => (
                     <option key={c.id} value={c.slug}>{c.name}</option>
                   ))}
+                </select>
+              </div>
+
+              {/* 3. Sub-category — only shown when parent has sub-categories */}
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  Sub-category
+                  {!selectedParentSlug && <span className="ml-1 text-[#9E9E9E]">(select category first)</span>}
+                </label>
+                <select
+                  value={(f.category as string) ?? ""}
+                  onChange={(e) => set("category", e.target.value)}
+                  disabled={!selectedParentSlug || subCats.length === 0}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {subCats.length === 0 ? (
+                    <option value="">
+                      {selectedParentSlug ? "No sub-categories" : "— Select category first —"}
+                    </option>
+                  ) : (
+                    <>
+                      <option value={selectedParentSlug}>— All {selectedParent?.name} —</option>
+                      {subCats.map((s) => (
+                        <option key={s.id} value={s.slug}>{s.name}</option>
+                      ))}
+                    </>
+                  )}
                 </select>
               </div>
 
@@ -288,7 +345,7 @@ function AdminProductsPage() {
 
             <div className="mt-4 flex justify-end gap-2">
               <button
-                onClick={() => setModal({ open: false, item: { ...EMPTY } })}
+                onClick={() => { setModal({ open: false, item: { ...EMPTY } }); setSelectedParentSlug(""); }}
                 className="rounded-lg border border-border px-4 py-2 text-sm"
               >
                 Cancel
