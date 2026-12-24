@@ -6,6 +6,7 @@ import { getAdminClient } from "@/lib/api/admin";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import type { Banner } from "@/lib/api/index";
 
+
 export const Route = createFileRoute("/admin/banners")({
   component: AdminBannersPage,
 });
