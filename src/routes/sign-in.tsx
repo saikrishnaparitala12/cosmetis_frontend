@@ -1,60 +1,51 @@
-import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ArrowLeft, Eye, EyeOff, Phone, Lock, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/sign-in")({
-  head: () => ({ meta: [{ title: "Sign In — Mamaearth" }] }),
+  validateSearch: (search: Record<string, unknown>) => ({
+    next: typeof search.next === "string" ? search.next : undefined,
+  }),
+  head: () => ({ meta: [{ title: "Sign In — Beauty Boutique" }] }),
   component: SignInPage,
 });
 
 function SignInPage() {
   const navigate = useNavigate();
   const { login, isLoading } = useAuth();
-  const search = useSearch({ strict: false }) as { next?: string };
+  const search = Route.useSearch();
   const nextPath = search?.next ?? "/account";
-  const [phone, setPhone]       = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [showPwd, setShowPwd]   = useState(false);
-  const [error, setError]       = useState("");
+  const [showPwd, setShowPwd] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     try {
       await login(phone.trim(), password);
-      navigate({ to: nextPath as any });
+      navigate({ to: nextPath === "/checkout" ? "/checkout" : "/account" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Incorrect phone or password.");
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      {/* Header */}
-      <div className="flex items-center gap-3 border-b border-[#E6E8E7] px-4 py-3">
+    <div className="flex min-h-[65vh] items-center justify-center bg-[#F7F9F5] px-4 py-8">
+      <section className="w-full max-w-md rounded-2xl border border-[#E8ECE8] bg-white p-5 shadow-sm sm:p-8">
         <button
           onClick={() => navigate({ to: "/account" })}
-          className="grid h-8 w-8 place-items-center text-[#727272]"
+          className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-[#727272] hover:text-[#00AFEF]"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" /> Back to account
         </button>
-        <img
-          src="https://images.mamaearth.in/wysiwyg/mamaearth-logo.png?format=auto&fit=scale"
-          alt="Mamaearth"
-          className="h-7 object-contain"
-        />
-      </div>
 
-      <div className="mx-auto flex w-full max-w-sm flex-col gap-6 px-5 pt-10 pb-10">
         {/* Hero */}
-        <div className="text-center">
-          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-full bg-[#EBF5E0]">
-            <img
-              src="https://images.mamaearth.in/wysiwyg/mamaearth-logo.png?format=auto&fit=scale"
-              alt=""
-              className="h-9 object-contain"
-            />
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-[#E8F7FC] text-sm font-black tracking-tight text-[#00AFEF]">
+            BB
           </div>
           <h1 className="text-xl font-extrabold text-[#1D1D1D]">Welcome Back!</h1>
           <p className="mt-1 text-sm text-[#727272]">Sign in to continue shopping</p>
@@ -63,9 +54,7 @@ function SignInPage() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Phone */}
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#727272]">
-              Mobile Number
-            </label>
+            <label className="mb-1.5 block text-xs font-bold text-[#727272]">Mobile Number</label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
               <input
@@ -82,9 +71,7 @@ function SignInPage() {
 
           {/* Password */}
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#727272]">
-              Password
-            </label>
+            <label className="mb-1.5 block text-xs font-bold text-[#727272]">Password</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
               <input
@@ -121,13 +108,13 @@ function SignInPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-[#727272]">
-          New to Mamaearth?{" "}
+        <p className="mt-5 text-center text-xs text-[#727272]">
+          New to Beauty Boutique?{" "}
           <Link to="/register" className="font-bold text-[#00AFEF] hover:underline">
             Create Account
           </Link>
         </p>
-      </div>
+      </section>
     </div>
   );
 }

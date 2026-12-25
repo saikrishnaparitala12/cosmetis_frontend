@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Star, ShoppingBag, ChevronLeft, Truck, RefreshCw, Shield, ChevronRight } from "lucide-react";
+import {
+  Heart,
+  Star,
+  ShoppingBag,
+  ChevronLeft,
+  Truck,
+  RefreshCw,
+  Shield,
+  ChevronRight,
+} from "lucide-react";
 import { useState } from "react";
 import { offersApi, productsApi } from "@/lib/api";
 import { useCart } from "@/contexts/CartContext";
@@ -19,7 +28,8 @@ function ProductPage() {
   });
   const { data: related = [] } = useQuery({
     queryKey: ["products", "category", product?.category],
-    queryFn: () => product?.category ? productsApi.getByCategory(product.category) : Promise.resolve([]),
+    queryFn: () =>
+      product?.category ? productsApi.getByCategory(product.category) : Promise.resolve([]),
     enabled: !!product?.category,
   });
   const { data: reviews = [] } = useQuery({
@@ -54,11 +64,19 @@ function ProductPage() {
       <div className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-6">
         {/* Breadcrumb */}
         <nav className="mb-4 hidden md:flex items-center gap-1 text-xs text-[#727272]">
-          <Link to="/" className="hover:text-[#00AFEF]">Home</Link>
+          <Link to="/" className="hover:text-[#00AFEF]">
+            Home
+          </Link>
           <ChevronRight className="h-3 w-3" />
           {product.category && (
             <>
-              <Link to="/category/$slug" params={{ slug: product.category }} className="hover:text-[#00AFEF] capitalize">{product.category}</Link>
+              <Link
+                to="/category/$slug"
+                params={{ slug: product.category }}
+                className="hover:text-[#00AFEF] capitalize"
+              >
+                {product.category}
+              </Link>
               <ChevronRight className="h-3 w-3" />
             </>
           )}
@@ -77,7 +95,11 @@ function ProductPage() {
           <div className="flex flex-col gap-3">
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F5F5F5]">
               {images[activeImg] ? (
-                <img src={images[activeImg]} alt={product.name} className="h-full w-full object-cover" />
+                <img
+                  src={images[activeImg]}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <div className="h-full w-full bg-[#F5F5F5]" />
               )}
@@ -86,7 +108,9 @@ function ProductPage() {
                 className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white shadow"
                 aria-label="Wishlist"
               >
-                <Heart className={`h-5 w-5 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : "text-[#1D1D1D]"}`} />
+                <Heart
+                  className={`h-5 w-5 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : "text-[#1D1D1D]"}`}
+                />
               </button>
               {off > 0 && (
                 <span className="absolute bottom-3 left-3 rounded-md bg-[#F04438] px-2 py-1 text-xs font-bold text-white">
@@ -113,9 +137,16 @@ function ProductPage() {
           {/* Info */}
           <div className="px-0 pt-4 md:pt-0 flex flex-col gap-3">
             {product.brand && (
-              <Link to="/categories" className="text-xs font-bold uppercase tracking-wide text-[#00AFEF] hover:underline">{product.brand}</Link>
+              <Link
+                to="/categories"
+                className="text-xs font-bold uppercase tracking-wide text-[#00AFEF] hover:underline"
+              >
+                {product.brand}
+              </Link>
             )}
-            <h1 className="text-base font-bold text-[#1D1D1D] md:text-2xl leading-snug">{product.name}</h1>
+            <h1 className="text-base font-bold text-[#1D1D1D] md:text-2xl leading-snug">
+              {product.name}
+            </h1>
 
             {/* Rating */}
             {product.rating != null && product.rating > 0 && (
@@ -129,11 +160,15 @@ function ProductPage() {
 
             {/* Price */}
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-[#1D1D1D] md:text-3xl">₹{displayPrice}</span>
+              <span className="text-2xl font-extrabold text-[#1D1D1D] md:text-3xl">
+                ₹{displayPrice}
+              </span>
               {off > 0 && product.price && (
                 <>
                   <span className="text-sm text-[#727272] line-through">₹{product.price}</span>
-                  <span className="rounded bg-[#EBF5E0] px-2 py-0.5 text-xs font-bold text-[#59A30E]">{off}% off</span>
+                  <span className="rounded bg-[#EBF5E0] px-2 py-0.5 text-xs font-bold text-[#59A30E]">
+                    {off}% off
+                  </span>
                 </>
               )}
             </div>
@@ -141,7 +176,9 @@ function ProductPage() {
 
             {/* Stock */}
             {product.stock != null && (
-              <p className={`text-xs font-semibold ${product.stock > 0 ? "text-[#59A30E]" : "text-[#F04438]"}`}>
+              <p
+                className={`text-xs font-semibold ${product.stock > 0 ? "text-[#59A30E]" : "text-[#F04438]"}`}
+              >
                 {product.stock > 0 ? `✓ In Stock (${product.stock} units left)` : "✗ Out of Stock"}
               </p>
             )}
@@ -150,9 +187,19 @@ function ProductPage() {
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold text-[#727272]">Qty:</span>
               <div className="flex items-center rounded-lg border border-[#E6E8E7]">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="grid h-8 w-8 place-items-center text-[#727272] hover:text-[#1D1D1D]">−</button>
+                <button
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="grid h-8 w-8 place-items-center text-[#727272] hover:text-[#1D1D1D]"
+                >
+                  −
+                </button>
                 <span className="w-8 text-center text-sm font-semibold">{qty}</span>
-                <button onClick={() => setQty(qty + 1)} className="grid h-8 w-8 place-items-center text-[#727272] hover:text-[#1D1D1D]">+</button>
+                <button
+                  onClick={() => setQty(qty + 1)}
+                  className="grid h-8 w-8 place-items-center text-[#727272] hover:text-[#1D1D1D]"
+                >
+                  +
+                </button>
               </div>
             </div>
 
@@ -167,7 +214,10 @@ function ProductPage() {
                       <span className="font-semibold text-[#1D1D1D]">{offer.label}</span>
                       {offer.description && <span> · {offer.description}</span>}
                       {offer.discount != null && offer.discount > 0 && (
-                        <span className="font-semibold text-[#59A30E]"> · {offer.discount}% OFF</span>
+                        <span className="font-semibold text-[#59A30E]">
+                          {" "}
+                          · {offer.discount}% OFF
+                        </span>
                       )}
                     </li>
                   ))}
@@ -180,7 +230,9 @@ function ProductPage() {
               <Truck className="h-4 w-4 text-[#00AFEF] shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-[#1D1D1D]">Free Delivery</p>
-                <p className="text-[11px] text-[#727272]">Estimated delivery in 3-5 business days</p>
+                <p className="text-[11px] text-[#727272]">
+                  Estimated delivery in 3-5 business days
+                </p>
               </div>
             </div>
 
@@ -200,7 +252,9 @@ function ProductPage() {
                 onClick={() => toggleWish(product.id)}
                 className="flex-1 rounded-xl border border-[#E6E8E7] py-3 text-sm font-bold text-[#1D1D1D] hover:border-[#00AFEF] hover:text-[#00AFEF] transition-colors flex items-center justify-center gap-2"
               >
-                <Heart className={`h-4 w-4 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : ""}`} />
+                <Heart
+                  className={`h-4 w-4 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : ""}`}
+                />
                 Wishlist
               </button>
               <button
@@ -231,20 +285,27 @@ function ProductPage() {
         {/* Reviews */}
         {reviews.length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-4 text-base font-extrabold text-[#1D1D1D] md:text-xl">Customer Reviews</h2>
+            <h2 className="mb-4 text-base font-extrabold text-[#1D1D1D] md:text-xl">
+              Customer Reviews
+            </h2>
             <div className="flex flex-col gap-3">
               {reviews.map((r) => (
                 <div key={r.id} className="rounded-xl border border-[#E6E8E7] bg-white p-4">
                   <div className="flex items-center gap-2 mb-1">
                     <div className="flex items-center gap-0.5">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-[#F5A623] text-[#F5A623]" : "text-[#E0E0E0]"}`} />
+                        <Star
+                          key={i}
+                          className={`h-3.5 w-3.5 ${i < r.rating ? "fill-[#F5A623] text-[#F5A623]" : "text-[#E0E0E0]"}`}
+                        />
                       ))}
                     </div>
                     {r.title && <span className="text-sm font-bold text-[#1D1D1D]">{r.title}</span>}
                   </div>
                   {r.body && <p className="text-sm text-[#727272] leading-relaxed">{r.body}</p>}
-                  <p className="mt-2 text-xs font-semibold text-[#1D1D1D]">{r.reviewer_name || "Anonymous"}</p>
+                  <p className="mt-2 text-xs font-semibold text-[#1D1D1D]">
+                    {r.reviewer_name || "Anonymous"}
+                  </p>
                 </div>
               ))}
             </div>
@@ -254,19 +315,23 @@ function ProductPage() {
         {/* Related products */}
         {related.filter((p) => p.id !== id).length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-4 text-base font-extrabold text-[#1D1D1D] md:text-xl">You May Also Like</h2>
+            <h2 className="mb-4 text-base font-extrabold text-[#1D1D1D] md:text-xl">
+              You May Also Like
+            </h2>
             <ProductGrid products={related.filter((p) => p.id !== id).slice(0, 6)} />
           </section>
         )}
       </div>
 
       {/* Mobile bottom bar */}
-      <div className="fixed inset-x-0 bottom-[88px] z-30 flex gap-2 border-t border-[#E6E8E7] bg-white p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-[56px] z-30 flex gap-2 border-t border-[#E6E8E7] bg-white p-3 md:hidden">
         <button
           onClick={() => toggleWish(product.id)}
           className="flex-1 rounded-xl border border-[#E6E8E7] py-3 text-xs font-bold text-[#1D1D1D] flex items-center justify-center gap-1"
         >
-          <Heart className={`h-4 w-4 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : ""}`} />
+          <Heart
+            className={`h-4 w-4 ${isWished(product.id) ? "fill-[#F04438] text-[#F04438]" : ""}`}
+          />
           Wishlist
         </button>
         <button

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { categoriesApi } from "@/lib/api";
 import type { Category } from "@/lib/api";
+import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 
 export const Route = createFileRoute("/categories")({
   head: () => ({ meta: [{ title: "All Categories — Beauty Boutique" }] }),
@@ -18,9 +19,7 @@ function CategoriesPage() {
 
   const [activeParent, setActiveParent] = useState<string | null>(null);
 
-  const selected = activeParent
-    ? tree.find((c) => c.id === activeParent) ?? tree[0]
-    : tree[0];
+  const selected = activeParent ? (tree.find((c) => c.id === activeParent) ?? tree[0]) : tree[0];
 
   return (
     <div className="flex flex-col bg-white min-h-full">
@@ -29,7 +28,7 @@ function CategoriesPage() {
         <p className="text-[11px] text-[#727272] mt-0.5">{tree.length} categories</p>
       </div>
 
-      {/* ── Mobile: left rail + right sub-grid (Mamaearth style) ── */}
+      {/* ── Mobile category browser ── */}
       <div className="flex md:hidden flex-1 min-h-0">
         {/* Left parent rail */}
         <div className="w-[90px] shrink-0 border-r border-[#F0F0F0] bg-[#FAFAFA] overflow-y-auto">
@@ -40,17 +39,19 @@ function CategoriesPage() {
                 key={cat.id}
                 onClick={() => setActiveParent(cat.id)}
                 className={`w-full flex flex-col items-center gap-1.5 px-2 py-3 border-l-[3px] transition-colors ${
-                  isActive
-                    ? "border-[#00AFEF] bg-white"
-                    : "border-transparent hover:bg-white"
+                  isActive ? "border-[#00AFEF] bg-white" : "border-transparent hover:bg-white"
                 }`}
               >
-                <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5]">
-                  {cat.image && (
-                    <img src={cat.image} alt={cat.name} className="h-full w-full object-cover" loading="lazy" />
-                  )}
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#F1F7ED]">
+                  <CategorySketchIcon
+                    slug={cat.slug}
+                    name={cat.name}
+                    color={isActive ? "#00AFEF" : "#80665B"}
+                  />
                 </span>
-                <span className={`text-[10px] font-semibold text-center leading-tight ${isActive ? "text-[#00AFEF]" : "text-[#1D1D1D]"}`}>
+                <span
+                  className={`text-[10px] font-semibold text-center leading-tight ${isActive ? "text-[#00AFEF]" : "text-[#1D1D1D]"}`}
+                >
                   {cat.name}
                 </span>
               </button>
@@ -79,12 +80,10 @@ function CategoriesPage() {
                       key={sub.id}
                       to="/category/$slug"
                       params={{ slug: sub.slug }}
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-[#F0F0F0] bg-white p-2 hover:border-[#00AFEF] transition-colors"
+                      className="flex flex-col items-center gap-1.5 rounded-xl border border-[#F0F0F0] bg-white p-2.5 hover:border-[#00AFEF] transition-colors"
                     >
-                      <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5]">
-                        {sub.image && (
-                          <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" loading="lazy" />
-                        )}
+                      <span className="grid h-14 w-14 place-items-center rounded-full bg-[#F7F9F5]">
+                        <CategorySketchIcon slug={sub.slug} name={sub.name} />
                       </span>
                       <span className="text-[10px] font-semibold text-[#1D1D1D] text-center leading-tight">
                         {sub.name}
@@ -108,11 +107,9 @@ function CategoriesPage() {
               {/* Parent header */}
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {cat.image && (
-                    <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5]">
-                      <img src={cat.image} alt={cat.name} className="h-full w-full object-cover" loading="lazy" />
-                    </span>
-                  )}
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#F1F7ED]">
+                    <CategorySketchIcon slug={cat.slug} name={cat.name} />
+                  </span>
                   <h2 className="text-base font-extrabold text-[#1D1D1D]">{cat.name}</h2>
                 </div>
                 <Link
@@ -134,10 +131,8 @@ function CategoriesPage() {
                       params={{ slug: sub.slug }}
                       className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#E6E8E7] bg-white p-2.5 hover:border-[#00AFEF] hover:shadow-sm transition-all group"
                     >
-                      <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5] transition-transform group-hover:scale-105">
-                        {sub.image && (
-                          <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" loading="lazy" />
-                        )}
+                      <span className="grid h-14 w-14 place-items-center rounded-full bg-[#F7F9F5] transition-transform group-hover:scale-105">
+                        <CategorySketchIcon slug={sub.slug} name={sub.name} />
                       </span>
                       <span className="text-[10px] font-semibold text-[#1D1D1D] text-center leading-tight">
                         {sub.name}
@@ -153,10 +148,8 @@ function CategoriesPage() {
                     params={{ slug: cat.slug }}
                     className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#E6E8E7] bg-white p-2.5 hover:border-[#00AFEF] hover:shadow-sm transition-all group"
                   >
-                    <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5] transition-transform group-hover:scale-105">
-                      {cat.image && (
-                        <img src={cat.image} alt={cat.name} className="h-full w-full object-cover" loading="lazy" />
-                      )}
+                    <span className="grid h-14 w-14 place-items-center rounded-full bg-[#F7F9F5] transition-transform group-hover:scale-105">
+                      <CategorySketchIcon slug={cat.slug} name={cat.name} />
                     </span>
                     <span className="text-[10px] font-semibold text-[#1D1D1D] text-center leading-tight">
                       {cat.name}

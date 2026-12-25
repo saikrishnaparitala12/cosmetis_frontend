@@ -1,13 +1,39 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import {
-  User, Package, MapPin, CreditCard, HelpCircle, LogOut,
-  ChevronRight, Phone, Mail, Gift, Bell, Star, Settings,
-  ArrowLeft, Plus, Trash2, CheckCircle, Truck, Clock, XCircle, Heart, ShoppingBag,
+  User,
+  Package,
+  MapPin,
+  CreditCard,
+  HelpCircle,
+  LogOut,
+  ChevronRight,
+  Phone,
+  Mail,
+  Gift,
+  Bell,
+  Star,
+  Settings,
+  ArrowLeft,
+  Plus,
+  Trash2,
+  CheckCircle,
+  Truck,
+  Clock,
+  XCircle,
+  Heart,
+  ShoppingBag,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { ordersApi, addressesApi, reviewsApi, productsApi, type Order, type CreateAddressPayload } from "@/lib/api";
+import {
+  ordersApi,
+  addressesApi,
+  reviewsApi,
+  productsApi,
+  type Order,
+  type CreateAddressPayload,
+} from "@/lib/api";
 import { useCart } from "@/contexts/CartContext";
 
 export const Route = createFileRoute("/account")({
@@ -15,27 +41,98 @@ export const Route = createFileRoute("/account")({
   component: AccountPage,
 });
 
-type Panel = "profile" | "orders" | "addresses" | "payment" | "rewards" | "notifications" | "reviews" | "settings" | "help" | "wishlist";
+type Panel =
+  | "profile"
+  | "orders"
+  | "addresses"
+  | "payment"
+  | "rewards"
+  | "notifications"
+  | "reviews"
+  | "settings"
+  | "help"
+  | "wishlist";
 
-const menuItems: { icon: typeof Package; label: string; desc: string; color: string; panel: Panel }[] = [
-  { icon: Package,     label: "My Orders",         desc: "Track, return or buy again",      color: "#00AFEF", panel: "orders" },
-  { icon: Heart,       label: "My Wishlist",       desc: "Products you love",               color: "#F04438", panel: "wishlist" },
-  { icon: MapPin,      label: "Saved Addresses",   desc: "Manage delivery addresses",       color: "#59A30E", panel: "addresses" },
-  { icon: CreditCard,  label: "Payment Methods",   desc: "Cards, UPI & more",               color: "#F04438", panel: "payment" },
-  { icon: Gift,        label: "Rewards & Coupons", desc: "View your offers & cashback",     color: "#F5A623", panel: "rewards" },
-  { icon: Bell,        label: "Notifications",     desc: "Manage your alerts",              color: "#9B59B6", panel: "notifications" },
-  { icon: Star,        label: "My Reviews",        desc: "Write reviews for your orders",   color: "#E67E22", panel: "reviews" },
-  { icon: Settings,    label: "Account Settings",  desc: "Privacy & preferences",           color: "#727272", panel: "settings" },
-  { icon: HelpCircle,  label: "Help & Support",    desc: "FAQs, chat & call",               color: "#00AFEF", panel: "help" },
+const menuItems: {
+  icon: typeof Package;
+  label: string;
+  desc: string;
+  color: string;
+  panel: Panel;
+}[] = [
+  {
+    icon: Package,
+    label: "My Orders",
+    desc: "Track, return or buy again",
+    color: "#00AFEF",
+    panel: "orders",
+  },
+  {
+    icon: Heart,
+    label: "My Wishlist",
+    desc: "Products you love",
+    color: "#F04438",
+    panel: "wishlist",
+  },
+  {
+    icon: MapPin,
+    label: "Saved Addresses",
+    desc: "Manage delivery addresses",
+    color: "#59A30E",
+    panel: "addresses",
+  },
+  {
+    icon: CreditCard,
+    label: "Payment Methods",
+    desc: "Cards, UPI & more",
+    color: "#F04438",
+    panel: "payment",
+  },
+  {
+    icon: Gift,
+    label: "Rewards & Coupons",
+    desc: "View your offers & cashback",
+    color: "#F5A623",
+    panel: "rewards",
+  },
+  {
+    icon: Bell,
+    label: "Notifications",
+    desc: "Manage your alerts",
+    color: "#9B59B6",
+    panel: "notifications",
+  },
+  {
+    icon: Star,
+    label: "My Reviews",
+    desc: "Write reviews for your orders",
+    color: "#E67E22",
+    panel: "reviews",
+  },
+  {
+    icon: Settings,
+    label: "Account Settings",
+    desc: "Privacy & preferences",
+    color: "#727272",
+    panel: "settings",
+  },
+  {
+    icon: HelpCircle,
+    label: "Help & Support",
+    desc: "FAQs, chat & call",
+    color: "#00AFEF",
+    panel: "help",
+  },
 ];
 
-const statusConfig: Record<Order["status"], { label: string; color: string; icon: typeof Clock }> = {
-  pending:   { label: "Pending",   color: "#F5A623", icon: Clock },
-  confirmed: { label: "Confirmed", color: "#00AFEF", icon: CheckCircle },
-  shipped:   { label: "Shipped",   color: "#9B59B6", icon: Truck },
-  delivered: { label: "Delivered", color: "#59A30E", icon: CheckCircle },
-  cancelled: { label: "Cancelled", color: "#F04438", icon: XCircle },
-};
+const statusConfig: Record<Order["status"], { label: string; color: string; icon: typeof Clock }> =
+  {
+    pending: { label: "Pending", color: "#F5A623", icon: Clock },
+    confirmed: { label: "Confirmed", color: "#00AFEF", icon: CheckCircle },
+    shipped: { label: "Shipped", color: "#9B59B6", icon: Truck },
+    delivered: { label: "Delivered", color: "#59A30E", icon: CheckCircle },
+    cancelled: { label: "Cancelled", color: "#F04438", icon: XCircle },
+  };
 
 function OrdersPanel({ token }: { token: string }) {
   const { data: orders = [], isLoading } = useQuery({
@@ -46,7 +143,11 @@ function OrdersPanel({ token }: { token: string }) {
   if (isLoading) return <PanelSkeleton />;
   if (!orders.length)
     return (
-      <EmptyState icon={<Package className="h-10 w-10 text-[#C4C4C4]" />} title="No orders yet" desc="Your orders will appear here once you shop." />
+      <EmptyState
+        icon={<Package className="h-10 w-10 text-[#C4C4C4]" />}
+        title="No orders yet"
+        desc="Your orders will appear here once you shop."
+      />
     );
 
   return (
@@ -57,20 +158,39 @@ function OrdersPanel({ token }: { token: string }) {
         return (
           <div key={order.id} className="rounded-xl border border-[#E6E8E7] bg-white p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-[#727272]">#{order.id.slice(0, 8).toUpperCase()}</span>
-              <span className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ backgroundColor: `${s.color}15`, color: s.color }}>
+              <span className="text-xs font-semibold text-[#727272]">
+                #{order.id.slice(0, 8).toUpperCase()}
+              </span>
+              <span
+                className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                style={{ backgroundColor: `${s.color}15`, color: s.color }}
+              >
                 <StatusIcon className="h-3 w-3" /> {s.label}
               </span>
             </div>
             <div className="flex flex-col gap-1 mb-3">
               {order.items.slice(0, 2).map((item) => (
-                <p key={item.product_id} className="text-sm text-[#1D1D1D] truncate">{item.name} <span className="text-[#727272]">× {item.qty}</span></p>
+                <p key={item.product_id} className="text-sm text-[#1D1D1D] truncate">
+                  {item.name} <span className="text-[#727272]">× {item.qty}</span>
+                </p>
               ))}
-              {order.items.length > 2 && <p className="text-xs text-[#727272]">+{order.items.length - 2} more items</p>}
+              {order.items.length > 2 && (
+                <p className="text-xs text-[#727272]">+{order.items.length - 2} more items</p>
+              )}
             </div>
             <div className="flex items-center justify-between border-t border-[#F5F5F5] pt-2">
-              <span className="text-xs text-[#727272]">{order.created_at ? new Date(order.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""}</span>
-              <span className="text-sm font-extrabold text-[#1D1D1D]">₹{order.total.toLocaleString("en-IN")}</span>
+              <span className="text-xs text-[#727272]">
+                {order.created_at
+                  ? new Date(order.created_at).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : ""}
+              </span>
+              <span className="text-sm font-extrabold text-[#1D1D1D]">
+                ₹{order.total.toLocaleString("en-IN")}
+              </span>
             </div>
           </div>
         );
@@ -79,7 +199,16 @@ function OrdersPanel({ token }: { token: string }) {
   );
 }
 
-const emptyAddress: CreateAddressPayload = { name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", is_default: false };
+const emptyAddress: CreateAddressPayload = {
+  name: "",
+  phone: "",
+  line1: "",
+  line2: "",
+  city: "",
+  state: "",
+  pincode: "",
+  is_default: false,
+};
 
 function AddressesPanel({ token }: { token: string }) {
   const qc = useQueryClient();
@@ -93,7 +222,11 @@ function AddressesPanel({ token }: { token: string }) {
 
   const addMutation = useMutation({
     mutationFn: (payload: CreateAddressPayload) => addressesApi.create(payload, token),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["addresses"] }); setShowForm(false); setForm(emptyAddress); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["addresses"] });
+      setShowForm(false);
+      setForm(emptyAddress);
+    },
   });
 
   const deleteMutation = useMutation({
@@ -111,13 +244,25 @@ function AddressesPanel({ token }: { token: string }) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
                 <p className="text-sm font-semibold text-[#1D1D1D]">{addr.name}</p>
-                {addr.is_default && <span className="rounded-full bg-[#EBF5E0] px-2 py-0.5 text-[10px] font-bold text-[#59A30E]">Default</span>}
+                {addr.is_default && (
+                  <span className="rounded-full bg-[#EBF5E0] px-2 py-0.5 text-[10px] font-bold text-[#59A30E]">
+                    Default
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-[#727272]">{addr.line1}{addr.line2 ? `, ${addr.line2}` : ""}</p>
-              <p className="text-xs text-[#727272]">{addr.city}, {addr.state} — {addr.pincode}</p>
+              <p className="text-xs text-[#727272]">
+                {addr.line1}
+                {addr.line2 ? `, ${addr.line2}` : ""}
+              </p>
+              <p className="text-xs text-[#727272]">
+                {addr.city}, {addr.state} — {addr.pincode}
+              </p>
               <p className="text-xs text-[#727272] mt-0.5">{addr.phone}</p>
             </div>
-            <button onClick={() => deleteMutation.mutate(addr.id)} className="shrink-0 rounded-full p-1.5 hover:bg-[#FFF0F0] transition-colors">
+            <button
+              onClick={() => deleteMutation.mutate(addr.id)}
+              className="shrink-0 rounded-full p-1.5 hover:bg-[#FFF0F0] transition-colors"
+            >
               <Trash2 className="h-4 w-4 text-[#F04438]" />
             </button>
           </div>
@@ -125,28 +270,43 @@ function AddressesPanel({ token }: { token: string }) {
       ))}
 
       {!showForm ? (
-        <button onClick={() => setShowForm(true)} className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E6E8E7] py-4 text-sm font-semibold text-[#00AFEF] hover:border-[#00AFEF] transition-colors">
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E6E8E7] py-4 text-sm font-semibold text-[#00AFEF] hover:border-[#00AFEF] transition-colors"
+        >
           <Plus className="h-4 w-4" /> Add New Address
         </button>
       ) : (
         <div className="rounded-xl border border-[#E6E8E7] bg-white p-4">
           <p className="text-sm font-bold text-[#1D1D1D] mb-3">New Address</p>
           <div className="grid grid-cols-2 gap-2">
-            {(["name", "phone", "line1", "line2", "city", "state", "pincode"] as const).map((field) => (
-              <input
-                key={field}
-                placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
-                value={form[field] as string}
-                onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
-                className={`rounded-lg border border-[#E6E8E7] px-3 py-2 text-sm outline-none focus:border-[#00AFEF] ${field === "line1" ? "col-span-2" : ""}`}
-              />
-            ))}
+            {(["name", "phone", "line1", "line2", "city", "state", "pincode"] as const).map(
+              (field) => (
+                <input
+                  key={field}
+                  placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
+                  value={form[field] as string}
+                  onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+                  className={`rounded-lg border border-[#E6E8E7] px-3 py-2 text-sm outline-none focus:border-[#00AFEF] ${field === "line1" ? "col-span-2" : ""}`}
+                />
+              ),
+            )}
           </div>
           <div className="flex gap-2 mt-3">
-            <button onClick={() => addMutation.mutate(form)} disabled={addMutation.isPending} className="flex-1 rounded-full bg-[#00AFEF] py-2 text-sm font-bold text-white disabled:opacity-60">
+            <button
+              onClick={() => addMutation.mutate(form)}
+              disabled={addMutation.isPending}
+              className="flex-1 rounded-full bg-[#00AFEF] py-2 text-sm font-bold text-white disabled:opacity-60"
+            >
               {addMutation.isPending ? "Saving…" : "Save Address"}
             </button>
-            <button onClick={() => { setShowForm(false); setForm(emptyAddress); }} className="flex-1 rounded-full border border-[#E6E8E7] py-2 text-sm font-bold text-[#727272]">
+            <button
+              onClick={() => {
+                setShowForm(false);
+                setForm(emptyAddress);
+              }}
+              className="flex-1 rounded-full border border-[#E6E8E7] py-2 text-sm font-bold text-[#727272]"
+            >
               Cancel
             </button>
           </div>
@@ -154,7 +314,11 @@ function AddressesPanel({ token }: { token: string }) {
       )}
 
       {!addresses.length && !showForm && (
-        <EmptyState icon={<MapPin className="h-10 w-10 text-[#C4C4C4]" />} title="No saved addresses" desc="Add an address to speed up checkout." />
+        <EmptyState
+          icon={<MapPin className="h-10 w-10 text-[#C4C4C4]" />}
+          title="No saved addresses"
+          desc="Add an address to speed up checkout."
+        />
       )}
     </div>
   );
@@ -164,13 +328,35 @@ function ProfilePanel({ user }: { user: NonNullable<ReturnType<typeof useAuth>["
   return (
     <div className="flex flex-col gap-3">
       {[
-        { icon: <User className="h-4 w-4 text-[#00AFEF]" />, label: "Full Name", value: user.name || "—" },
-        { icon: <Mail className="h-4 w-4 text-[#00AFEF]" />, label: "Email", value: user.email || "—" },
-        ...(user.phone ? [{ icon: <Phone className="h-4 w-4 text-[#00AFEF]" />, label: "Phone", value: user.phone }] : []),
-        { icon: <User className="h-4 w-4 text-[#59A30E]" />, label: "Role", value: user.role || "user" },
+        {
+          icon: <User className="h-4 w-4 text-[#00AFEF]" />,
+          label: "Full Name",
+          value: user.name || "—",
+        },
+        {
+          icon: <Mail className="h-4 w-4 text-[#00AFEF]" />,
+          label: "Email",
+          value: user.email || "—",
+        },
+        ...(user.phone
+          ? [
+              {
+                icon: <Phone className="h-4 w-4 text-[#00AFEF]" />,
+                label: "Phone",
+                value: user.phone,
+              },
+            ]
+          : []),
+        {
+          icon: <User className="h-4 w-4 text-[#59A30E]" />,
+          label: "Role",
+          value: user.role || "user",
+        },
       ].map((f) => (
         <div key={f.label} className="flex items-center gap-3 rounded-xl bg-[#F5F5F5] p-3">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm shrink-0">{f.icon}</div>
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm shrink-0">
+            {f.icon}
+          </div>
           <div>
             <p className="text-[11px] text-[#727272]">{f.label}</p>
             <p className="text-sm font-semibold text-[#1D1D1D] capitalize">{f.value}</p>
@@ -194,21 +380,38 @@ function WishlistPanel() {
   const wishedProducts = allProducts.filter((p) => wishlist.includes(p.id));
 
   if (!wishedProducts.length)
-    return <EmptyState icon={<Heart className="h-10 w-10 text-[#C4C4C4]" />} title="No items in wishlist" desc="Save products you love and find them here." />;
+    return (
+      <EmptyState
+        icon={<Heart className="h-10 w-10 text-[#C4C4C4]" />}
+        title="No items in wishlist"
+        desc="Save products you love and find them here."
+      />
+    );
 
   return (
     <div className="flex flex-col gap-3">
       {wishedProducts.map((p) => {
         const price = p.sale_price ?? p.price ?? 0;
-        const off = p.sale_price && p.price && p.price > p.sale_price
-          ? Math.round(((p.price - p.sale_price) / p.price) * 100) : 0;
+        const off =
+          p.sale_price && p.price && p.price > p.sale_price
+            ? Math.round(((p.price - p.sale_price) / p.price) * 100)
+            : 0;
         return (
-          <div key={p.id} className="flex items-center gap-3 rounded-xl border border-[#E6E8E7] bg-white p-3">
+          <div
+            key={p.id}
+            className="flex items-center gap-3 rounded-xl border border-[#E6E8E7] bg-white p-3"
+          >
             <Link to="/product/$id" params={{ id: p.id }} className="shrink-0">
               {p.images?.[0] ? (
-                <img src={p.images[0]} alt={p.name} className="h-16 w-16 rounded-lg object-cover bg-[#F5F5F5]" />
+                <img
+                  src={p.images[0]}
+                  alt={p.name}
+                  className="h-16 w-16 rounded-lg object-cover bg-[#F5F5F5]"
+                />
               ) : (
-                <div className="h-16 w-16 rounded-lg bg-[#F5F5F5] grid place-items-center"><Package className="h-6 w-6 text-[#C4C4C4]" /></div>
+                <div className="h-16 w-16 rounded-lg bg-[#F5F5F5] grid place-items-center">
+                  <Package className="h-6 w-6 text-[#C4C4C4]" />
+                </div>
               )}
             </Link>
             <div className="flex-1 min-w-0">
@@ -217,7 +420,9 @@ function WishlistPanel() {
               </Link>
               <div className="flex items-baseline gap-1.5 mt-0.5">
                 <span className="text-sm font-extrabold text-[#1D1D1D]">₹{price}</span>
-                {off > 0 && <span className="text-[10px] font-bold text-[#59A30E]">{off}% off</span>}
+                {off > 0 && (
+                  <span className="text-[10px] font-bold text-[#59A30E]">{off}% off</span>
+                )}
               </div>
             </div>
             <div className="flex flex-col gap-1.5 shrink-0">
@@ -243,7 +448,9 @@ function WishlistPanel() {
 
 function ReviewsPanel({ token }: { token: string }) {
   const qc = useQueryClient();
-  const [reviewForm, setReviewForm] = useState<Record<string, { rating: number; title: string; body: string }>>({});
+  const [reviewForm, setReviewForm] = useState<
+    Record<string, { rating: number; title: string; body: string }>
+  >({});
   const [submitted, setSubmitted] = useState<Set<string>>(new Set());
 
   const { data: orders = [], isLoading } = useQuery({
@@ -252,8 +459,17 @@ function ReviewsPanel({ token }: { token: string }) {
   });
 
   const reviewMutation = useMutation({
-    mutationFn: ({ productId, rating, title, body }: { productId: string; rating: number; title: string; body: string }) =>
-      reviewsApi.create({ product_id: productId, rating, title, body }, token),
+    mutationFn: ({
+      productId,
+      rating,
+      title,
+      body,
+    }: {
+      productId: string;
+      rating: number;
+      title: string;
+      body: string;
+    }) => reviewsApi.create({ product_id: productId, rating, title, body }, token),
     onSuccess: (_, vars) => {
       setSubmitted((prev) => new Set([...prev, vars.productId]));
       qc.invalidateQueries({ queryKey: ["reviews"] });
@@ -265,7 +481,13 @@ function ReviewsPanel({ token }: { token: string }) {
   const deliveredOrders = orders.filter((o) => o.status === "delivered");
 
   if (!deliveredOrders.length)
-    return <EmptyState icon={<Star className="h-10 w-10 text-[#C4C4C4]" />} title="No delivered orders" desc="You can write reviews after your orders are delivered." />;
+    return (
+      <EmptyState
+        icon={<Star className="h-10 w-10 text-[#C4C4C4]" />}
+        title="No delivered orders"
+        desc="You can write reviews after your orders are delivered."
+      />
+    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -278,16 +500,26 @@ function ReviewsPanel({ token }: { token: string }) {
             <div key={key} className="rounded-xl border border-[#E6E8E7] bg-white p-4">
               <div className="flex items-center gap-3 mb-3">
                 {item.image ? (
-                  <img src={item.image} alt={item.name} className="h-12 w-12 rounded-lg object-cover bg-[#F5F5F5] shrink-0" />
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="h-12 w-12 rounded-lg object-cover bg-[#F5F5F5] shrink-0"
+                  />
                 ) : (
-                  <div className="h-12 w-12 rounded-lg bg-[#F5F5F5] grid place-items-center shrink-0"><Package className="h-5 w-5 text-[#C4C4C4]" /></div>
+                  <div className="h-12 w-12 rounded-lg bg-[#F5F5F5] grid place-items-center shrink-0">
+                    <Package className="h-5 w-5 text-[#C4C4C4]" />
+                  </div>
                 )}
-                <p className="text-sm font-semibold text-[#1D1D1D] flex-1 min-w-0 truncate">{item.name}</p>
+                <p className="text-sm font-semibold text-[#1D1D1D] flex-1 min-w-0 truncate">
+                  {item.name}
+                </p>
               </div>
               {isSubmitted ? (
                 <div className="flex items-center gap-2 rounded-lg bg-[#EBF5E0] px-3 py-2">
                   <CheckCircle className="h-4 w-4 text-[#59A30E]" />
-                  <p className="text-sm font-semibold text-[#59A30E]">Review submitted! Thank you.</p>
+                  <p className="text-sm font-semibold text-[#59A30E]">
+                    Review submitted! Thank you.
+                  </p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -296,25 +528,35 @@ function ReviewsPanel({ token }: { token: string }) {
                     {[1, 2, 3, 4, 5].map((s) => (
                       <button
                         key={s}
-                        onClick={() => setReviewForm((p) => ({ ...p, [key]: { ...form, rating: s } }))}
+                        onClick={() =>
+                          setReviewForm((p) => ({ ...p, [key]: { ...form, rating: s } }))
+                        }
                         className="p-0.5"
                       >
-                        <Star className={`h-6 w-6 ${s <= form.rating ? "fill-[#F5A623] text-[#F5A623]" : "text-[#C4C4C4]"}`} />
+                        <Star
+                          className={`h-6 w-6 ${s <= form.rating ? "fill-[#F5A623] text-[#F5A623]" : "text-[#C4C4C4]"}`}
+                        />
                       </button>
                     ))}
-                    <span className="ml-1 text-xs text-[#727272]">{form.rating > 0 ? `${form.rating}/5` : "Tap to rate"}</span>
+                    <span className="ml-1 text-xs text-[#727272]">
+                      {form.rating > 0 ? `${form.rating}/5` : "Tap to rate"}
+                    </span>
                   </div>
                   <input
                     placeholder="Review title (optional)"
                     value={form.title}
-                    onChange={(e) => setReviewForm((p) => ({ ...p, [key]: { ...form, title: e.target.value } }))}
+                    onChange={(e) =>
+                      setReviewForm((p) => ({ ...p, [key]: { ...form, title: e.target.value } }))
+                    }
                     className="rounded-lg border border-[#E6E8E7] px-3 py-2 text-sm outline-none focus:border-[#00AFEF]"
                   />
                   <textarea
                     placeholder="Share your experience…"
                     rows={3}
                     value={form.body}
-                    onChange={(e) => setReviewForm((p) => ({ ...p, [key]: { ...form, body: e.target.value } }))}
+                    onChange={(e) =>
+                      setReviewForm((p) => ({ ...p, [key]: { ...form, body: e.target.value } }))
+                    }
                     className="rounded-lg border border-[#E6E8E7] px-3 py-2 text-sm outline-none focus:border-[#00AFEF] resize-none"
                   />
                   <button
@@ -328,7 +570,7 @@ function ReviewsPanel({ token }: { token: string }) {
               )}
             </div>
           );
-        })
+        }),
       )}
     </div>
   );
@@ -336,7 +578,11 @@ function ReviewsPanel({ token }: { token: string }) {
 
 function ComingSoonPanel({ label }: { label: string }) {
   return (
-    <EmptyState icon={<Star className="h-10 w-10 text-[#C4C4C4]" />} title={label} desc="This section is coming soon. Stay tuned!" />
+    <EmptyState
+      icon={<Star className="h-10 w-10 text-[#C4C4C4]" />}
+      title={label}
+      desc="This section is coming soon. Stay tuned!"
+    />
   );
 }
 
@@ -389,12 +635,18 @@ function AccountPage() {
   function renderPanel() {
     if (!isAuthenticated || !user) return null;
     switch (activePanel) {
-      case "profile":    return <ProfilePanel user={user} />;
-      case "orders":     return <OrdersPanel token={token!} />;
-      case "addresses":  return <AddressesPanel token={token!} />;
-      case "wishlist":   return <WishlistPanel />;
-      case "reviews":    return <ReviewsPanel token={token!} />;
-      default:           return <ComingSoonPanel label={activeMeta?.label ?? ""} />;
+      case "profile":
+        return <ProfilePanel user={user} />;
+      case "orders":
+        return <OrdersPanel token={token!} />;
+      case "addresses":
+        return <AddressesPanel token={token!} />;
+      case "wishlist":
+        return <WishlistPanel />;
+      case "reviews":
+        return <ReviewsPanel token={token!} />;
+      default:
+        return <ComingSoonPanel label={activeMeta?.label ?? ""} />;
     }
   }
 
@@ -410,7 +662,9 @@ function AccountPage() {
             <div className="flex-1 min-w-0">
               {isAuthenticated && user ? (
                 <>
-                  <p className="text-base font-extrabold text-[#1D1D1D] truncate">{user.name || "Hi, Beautiful!"}</p>
+                  <p className="text-base font-extrabold text-[#1D1D1D] truncate">
+                    {user.name || "Hi, Beautiful!"}
+                  </p>
                   <p className="text-xs text-[#727272] truncate">{user.email}</p>
                   {user.phone && <p className="text-xs text-[#727272]">{user.phone}</p>}
                 </>
@@ -422,13 +676,26 @@ function AccountPage() {
               )}
             </div>
             {isAuthenticated ? (
-              <button onClick={handleLogout} className="shrink-0 rounded-full border border-[#F04438] px-3 py-1.5 text-[11px] font-bold text-[#F04438] hover:bg-[#FFF0F0] transition-colors">
+              <button
+                onClick={handleLogout}
+                className="shrink-0 rounded-full border border-[#F04438] px-3 py-1.5 text-[11px] font-bold text-[#F04438] hover:bg-[#FFF0F0] transition-colors"
+              >
                 Log Out
               </button>
             ) : (
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => navigate({ to: "/sign-in" })} className="rounded-full bg-[#00AFEF] px-4 py-1.5 text-[11px] font-bold text-white">Sign In</button>
-                <button onClick={() => navigate({ to: "/register" })} className="rounded-full border border-[#00AFEF] px-4 py-1.5 text-[11px] font-bold text-[#00AFEF]">Register</button>
+                <button
+                  onClick={() => navigate({ to: "/sign-in", search: { next: undefined } })}
+                  className="rounded-full bg-[#00AFEF] px-4 py-1.5 text-[11px] font-bold text-white"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => navigate({ to: "/register" })}
+                  className="rounded-full border border-[#00AFEF] px-4 py-1.5 text-[11px] font-bold text-[#00AFEF]"
+                >
+                  Register
+                </button>
               </div>
             )}
           </div>
@@ -480,10 +747,17 @@ function AccountPage() {
             {menuItems.map(({ icon: Icon, label, desc, color, panel }) => (
               <li
                 key={label}
-                onClick={() => isAuthenticated ? handleMenuClick(panel) : navigate({ to: "/sign-in" })}
+                onClick={() =>
+                  isAuthenticated
+                    ? handleMenuClick(panel)
+                    : navigate({ to: "/sign-in", search: { next: undefined } })
+                }
                 className={`flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors ${activePanel === panel && isAuthenticated ? "bg-[#F0FAFF]" : "hover:bg-[#F5F5F5]"}`}
               >
-                <div className="grid h-9 w-9 place-items-center rounded-full" style={{ backgroundColor: `${color}15` }}>
+                <div
+                  className="grid h-9 w-9 place-items-center rounded-full"
+                  style={{ backgroundColor: `${color}15` }}
+                >
                   <Icon className="h-4 w-4" style={{ color }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -495,7 +769,10 @@ function AccountPage() {
             ))}
 
             {!isAuthenticated && (
-              <li onClick={() => navigate({ to: "/register" })} className="flex items-center gap-3 px-4 py-3.5 cursor-pointer hover:bg-[#F5F5F5] transition-colors">
+              <li
+                onClick={() => navigate({ to: "/register" })}
+                className="flex items-center gap-3 px-4 py-3.5 cursor-pointer hover:bg-[#F5F5F5] transition-colors"
+              >
                 <div className="grid h-9 w-9 place-items-center rounded-full bg-[#EBF5E0]">
                   <User className="h-4 w-4 text-[#59A30E]" />
                 </div>
@@ -508,7 +785,10 @@ function AccountPage() {
             )}
 
             {isAuthenticated && (
-              <li onClick={handleLogout} className="flex items-center gap-3 px-4 py-3.5 cursor-pointer hover:bg-[#FFF5F5] transition-colors">
+              <li
+                onClick={handleLogout}
+                className="flex items-center gap-3 px-4 py-3.5 cursor-pointer hover:bg-[#FFF5F5] transition-colors"
+              >
                 <div className="grid h-9 w-9 place-items-center rounded-full bg-[#FFF0F0]">
                   <LogOut className="h-4 w-4 text-[#F04438]" />
                 </div>
@@ -526,7 +806,10 @@ function AccountPage() {
           {isAuthenticated && user ? (
             <div className="flex flex-col gap-4">
               {/* Mobile back button */}
-              <button onClick={() => setMobileShowPanel(false)} className="flex items-center gap-2 text-sm font-semibold text-[#00AFEF] md:hidden">
+              <button
+                onClick={() => setMobileShowPanel(false)}
+                className="flex items-center gap-2 text-sm font-semibold text-[#00AFEF] md:hidden"
+              >
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
               <h2 className="text-base font-extrabold text-[#1D1D1D]">{panelTitle}</h2>
@@ -539,11 +822,23 @@ function AccountPage() {
               </div>
               <div>
                 <p className="text-base font-bold text-[#1D1D1D]">Sign in to your account</p>
-                <p className="text-sm text-[#727272] mt-1">Access orders, wishlist, rewards & more</p>
+                <p className="text-sm text-[#727272] mt-1">
+                  Access orders, wishlist, rewards & more
+                </p>
               </div>
               <div className="flex gap-3">
-                <button onClick={() => navigate({ to: "/sign-in" })} className="rounded-full bg-[#00AFEF] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0099d4] transition-colors">Sign In</button>
-                <button onClick={() => navigate({ to: "/register" })} className="rounded-full border border-[#00AFEF] px-6 py-2.5 text-sm font-bold text-[#00AFEF] hover:bg-[#F0FFFC] transition-colors">Register</button>
+                <button
+                  onClick={() => navigate({ to: "/sign-in", search: { next: undefined } })}
+                  className="rounded-full bg-[#00AFEF] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0099d4] transition-colors"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => navigate({ to: "/register" })}
+                  className="rounded-full border border-[#00AFEF] px-6 py-2.5 text-sm font-bold text-[#00AFEF] hover:bg-[#F0FFFC] transition-colors"
+                >
+                  Register
+                </button>
               </div>
             </div>
           )}

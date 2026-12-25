@@ -17,6 +17,8 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { MobileHeader } from "@/components/layout/MobileHeader";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { StoreFooter } from "@/components/layout/StoreFooter";
+import { CartDrawer } from "@/components/layout/CartDrawer";
 
 function NotFoundComponent() {
   return (
@@ -79,12 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Beauty Boutique | Natural Skin Care, Hair Care & Beauty Products" },
       {
         name: "description",
         content:
-          "Shop Beauty Boutique's toxin-free skincare, haircare, baby care, and beauty products made with natural ingredients. Free shipping, exclusive offers & more.",
+          "Explore skincare, haircare, body care and beauty products in the Beauty Boutique catalogue.",
       },
       {
         property: "og:title",
@@ -93,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "Shop Beauty Boutique's toxin-free skincare, haircare, baby care, and beauty products made with natural ingredients.",
+          "Explore skincare, haircare, body care and beauty products in the Beauty Boutique catalogue.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -117,7 +119,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -134,7 +136,7 @@ function CartToast() {
   if (!toast) return null;
   return (
     <div
-      className="fixed bottom-[100px] left-1/2 z-50 -translate-x-1/2 flex items-center gap-2.5 rounded-2xl bg-[#1D1D1D] px-4 py-3 shadow-xl md:bottom-6 animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="fixed bottom-[68px] left-1/2 z-50 -translate-x-1/2 flex items-center gap-2.5 rounded-2xl bg-[#1D1D1D] px-4 py-3 shadow-xl md:bottom-6 animate-in fade-in slide-in-from-bottom-2 duration-200"
       style={{ minWidth: 240, maxWidth: "90vw" }}
     >
       {toast.image && (
@@ -165,11 +167,13 @@ function RootComponent() {
           <CartProvider>
             <div className="flex min-h-screen flex-col bg-white">
               <MobileHeader />
-              <main className="flex-1 pb-[88px] md:pb-0">
+              <main className={`flex-1 ${pathname === "/" ? "pb-14" : "pb-0"} md:pb-0`}>
                 <Outlet />
               </main>
+              <StoreFooter />
               <MobileTabBar />
               <CartToast />
+              <CartDrawer />
             </div>
           </CartProvider>
         </AuthProvider>

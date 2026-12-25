@@ -6,7 +6,7 @@ import { useCart } from "@/contexts/CartContext";
 import { ProductGrid } from "@/features/products/components/ProductGrid";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — Mamaearth" }] }),
+  head: () => ({ meta: [{ title: "Wishlist — Beauty Boutique" }] }),
   component: WishlistPage,
 });
 
@@ -30,8 +30,13 @@ function WishlistPage() {
               <Heart className="h-12 w-12 text-[#F04438]" />
             </div>
             <h2 className="text-base font-bold text-[#1D1D1D]">Your wishlist is empty</h2>
-            <p className="text-sm text-[#727272]">Save items you love and come back to them anytime.</p>
-            <Link to="/" className="rounded-full bg-[#00AFEF] px-6 py-2.5 text-xs font-bold uppercase text-white hover:bg-[#0099d4] transition-colors">
+            <p className="text-sm text-[#727272]">
+              Save items you love and come back to them anytime.
+            </p>
+            <Link
+              to="/"
+              className="rounded-full bg-[#00AFEF] px-6 py-2.5 text-xs font-bold uppercase text-white hover:bg-[#0099d4] transition-colors"
+            >
               Discover Products
             </Link>
           </div>

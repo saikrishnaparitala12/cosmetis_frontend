@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { Category } from "@/lib/api/categories";
+import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 
 export function CategoryRail({ categories }: { categories: Category[] }) {
   return (
@@ -9,13 +10,10 @@ export function CategoryRail({ categories }: { categories: Category[] }) {
           key={c.id}
           to="/category/$slug"
           params={{ slug: c.slug }}
-          className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+          className="group flex w-16 shrink-0 flex-col items-center gap-1.5"
         >
-          <span
-            className="grid h-16 w-16 place-items-center overflow-hidden rounded-full"
-            style={{ backgroundColor: c.color }}
-          >
-            <img src={c.image} alt={c.name} className="h-full w-full object-cover" loading="lazy" />
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-[#F1F7ED] transition-transform group-hover:-rotate-3 group-hover:scale-105">
+            <CategorySketchIcon slug={c.slug} name={c.name} />
           </span>
           <span className="text-center text-[10px] font-medium text-foreground">{c.name}</span>
         </Link>

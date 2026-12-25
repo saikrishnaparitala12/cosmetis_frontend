@@ -1,29 +1,44 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { ArrowLeft, Eye, EyeOff, Phone, Lock, User as UserIcon, Mail, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Phone,
+  Lock,
+  User as UserIcon,
+  Mail,
+  AlertCircle,
+} from "lucide-react";
 
 export const Route = createFileRoute("/register")({
-  head: () => ({ meta: [{ title: "Create Account — Mamaearth" }] }),
+  head: () => ({ meta: [{ title: "Create Account — Beauty Boutique" }] }),
   component: RegisterPage,
 });
 
 function RegisterPage() {
   const navigate = useNavigate();
   const { register, isLoading } = useAuth();
-  const [name, setName]         = useState("");
-  const [phone, setPhone]       = useState("");
-  const [email, setEmail]       = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm]   = useState("");
-  const [showPwd, setShowPwd]   = useState(false);
-  const [error, setError]       = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [showPwd, setShowPwd] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (password !== confirm) { setError("Passwords do not match"); return; }
-    if (password.length < 6)  { setError("Password must be at least 6 characters"); return; }
+    if (password !== confirm) {
+      setError("Passwords do not match");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
     try {
       await register({ name, phone, password, email: email || undefined });
       navigate({ to: "/" });
@@ -33,27 +48,22 @@ function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      {/* Header */}
-      <div className="flex items-center gap-3 border-b border-[#E6E8E7] px-4 py-3">
+    <div className="flex min-h-[65vh] items-center justify-center bg-[#F7F9F5] px-4 py-8">
+      <section className="w-full max-w-md rounded-2xl border border-[#E8ECE8] bg-white p-5 shadow-sm sm:p-8">
         <button
           onClick={() => navigate({ to: "/account" })}
-          className="grid h-8 w-8 place-items-center text-[#727272]"
+          className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-[#727272] hover:text-[#00AFEF]"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" /> Back to account
         </button>
-        <img
-          src="https://images.mamaearth.in/wysiwyg/mamaearth-logo.png?format=auto&fit=scale"
-          alt="Mamaearth"
-          className="h-7 object-contain"
-        />
-      </div>
 
-      <div className="mx-auto flex w-full max-w-sm flex-col gap-5 px-5 pt-8 pb-10">
         {/* Hero */}
-        <div className="text-center">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-[#E8F7FC] text-sm font-black tracking-tight text-[#00AFEF]">
+            BB
+          </div>
           <h1 className="text-xl font-extrabold text-[#1D1D1D]">Create Account</h1>
-          <p className="mt-1 text-sm text-[#727272]">Join the Mamaearth family today</p>
+          <p className="mt-1 text-sm text-[#727272]">Join the Beauty Boutique community</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -179,11 +189,15 @@ function RegisterPage() {
 
         <p className="text-center text-xs text-[#727272]">
           Already have an account?{" "}
-          <Link to="/sign-in" className="font-bold text-[#00AFEF] hover:underline">
+          <Link
+            to="/sign-in"
+            search={{ next: undefined }}
+            className="font-bold text-[#00AFEF] hover:underline"
+          >
             Sign In
           </Link>
         </p>
-      </div>
+      </section>
     </div>
   );
 }

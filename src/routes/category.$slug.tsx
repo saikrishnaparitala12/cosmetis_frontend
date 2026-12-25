@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { categoriesApi, productsApi } from "@/lib/api";
 import { ProductGrid } from "@/features/products/components/ProductGrid";
+import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 
 export const Route = createFileRoute("/category/$slug")({
   component: CategoryPage,
@@ -53,10 +54,18 @@ function CategoryPage() {
 
   const sorted = useMemo(() => {
     const list = (items.data ?? []).filter(
-      (p) => (p.sale_price ?? p.price ?? 0) >= priceRange[0] && (p.sale_price ?? p.price ?? 0) <= priceRange[1],
+      (p) =>
+        (p.sale_price ?? p.price ?? 0) >= priceRange[0] &&
+        (p.sale_price ?? p.price ?? 0) <= priceRange[1],
     );
-    if (sort === "price_asc") return [...list].sort((a, b) => (a.sale_price ?? a.price ?? 0) - (b.sale_price ?? b.price ?? 0));
-    if (sort === "price_desc") return [...list].sort((a, b) => (b.sale_price ?? b.price ?? 0) - (a.sale_price ?? a.price ?? 0));
+    if (sort === "price_asc")
+      return [...list].sort(
+        (a, b) => (a.sale_price ?? a.price ?? 0) - (b.sale_price ?? b.price ?? 0),
+      );
+    if (sort === "price_desc")
+      return [...list].sort(
+        (a, b) => (b.sale_price ?? b.price ?? 0) - (a.sale_price ?? a.price ?? 0),
+      );
     if (sort === "rating") return [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return list;
   }, [items.data, sort, priceRange]);
@@ -66,13 +75,21 @@ function CategoryPage() {
       <div className="mx-auto max-w-7xl px-4 py-4 md:px-6">
         {/* Breadcrumb */}
         <nav className="mb-3 flex items-center gap-1 text-xs text-[#727272] flex-wrap">
-          <Link to="/" className="hover:text-[#00AFEF]">Home</Link>
+          <Link to="/" className="hover:text-[#00AFEF]">
+            Home
+          </Link>
           <ChevronRight className="h-3 w-3" />
-          <Link to="/categories" className="hover:text-[#00AFEF]">Categories</Link>
+          <Link to="/categories" className="hover:text-[#00AFEF]">
+            Categories
+          </Link>
           {parentCategory && (
             <>
               <ChevronRight className="h-3 w-3" />
-              <Link to="/category/$slug" params={{ slug: parentCategory.slug }} className="hover:text-[#00AFEF]">
+              <Link
+                to="/category/$slug"
+                params={{ slug: parentCategory.slug }}
+                className="hover:text-[#00AFEF]"
+              >
                 {parentCategory.name}
               </Link>
             </>
@@ -93,12 +110,10 @@ function CategoryPage() {
                   key={sub.id}
                   to="/category/$slug"
                   params={{ slug: sub.slug }}
-                  className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-[#E6E8E7] bg-white p-2 hover:border-[#00AFEF] hover:shadow-sm transition-all group w-[72px] md:w-auto"
+                  className="group flex w-[78px] shrink-0 flex-col items-center gap-1.5 rounded-xl border border-transparent bg-white px-2 py-2 transition-all hover:border-[#E6E8E7] hover:bg-[#F7F9F5] md:w-auto"
                 >
-                  <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-[#F5F5F5] transition-transform group-hover:scale-105">
-                    {sub.image && (
-                      <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" loading="lazy" />
-                    )}
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[#F1F7ED] transition-transform group-hover:-rotate-3 group-hover:scale-105">
+                    <CategorySketchIcon slug={sub.slug} name={sub.name} />
                   </span>
                   <span className="text-[10px] font-semibold text-[#1D1D1D] text-center leading-tight">
                     {sub.name}
@@ -112,7 +127,9 @@ function CategoryPage() {
 
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-extrabold text-[#1D1D1D] md:text-2xl capitalize">{cat.data?.name ?? slug}</h1>
+            <h1 className="text-lg font-extrabold text-[#1D1D1D] md:text-2xl capitalize">
+              {cat.data?.name ?? slug}
+            </h1>
             <p className="text-xs text-[#727272]">{sorted.length} products</p>
           </div>
           <div className="flex items-center gap-2">
@@ -122,7 +139,9 @@ function CategoryPage() {
               className="hidden md:block rounded-lg border border-[#E6E8E7] bg-white px-3 py-2 text-xs font-medium text-[#1D1D1D] outline-none focus:border-[#00AFEF]"
             >
               {SORT_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
               ))}
             </select>
             <button
@@ -158,7 +177,10 @@ function CategoryPage() {
           <div className="absolute inset-y-0 right-0 flex w-72 flex-col bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E6E8E7] px-4 py-3">
               <h3 className="text-sm font-bold text-[#1D1D1D]">Filter & Sort</h3>
-              <button onClick={() => setFilterOpen(false)} className="grid h-8 w-8 place-items-center text-[#727272]">
+              <button
+                onClick={() => setFilterOpen(false)}
+                className="grid h-8 w-8 place-items-center text-[#727272]"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -179,7 +201,9 @@ function CategoryPage() {
               </div>
               <div>
                 <p className="mb-2 text-xs font-bold text-[#1D1D1D]">Price Range</p>
-                <p className="text-xs text-[#727272] mb-2">₹{priceRange[0]} – ₹{priceRange[1]}</p>
+                <p className="text-xs text-[#727272] mb-2">
+                  ₹{priceRange[0]} – ₹{priceRange[1]}
+                </p>
                 <input
                   type="range"
                   min={0}

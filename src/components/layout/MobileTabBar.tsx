@@ -1,67 +1,81 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutGrid, Tag, ShoppingBag, User } from "lucide-react";
+import { Heart, Home, LayoutGrid, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 
 export function MobileTabBar() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { count } = useCart();
-  const isAdmin = pathname.startsWith("/admin");
-
-  if (isAdmin) return null;
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { count, wishlist, openCartDrawer } = useCart();
+  if (pathname.startsWith("/admin")) return null;
 
   const tabs = [
-    { to: "/", label: "Home", type: "me" as const },
-    { to: "/categories", label: "Categories", type: "icon" as const, Icon: LayoutGrid },
-    { to: "/search", label: "Offers", type: "icon" as const, Icon: Tag },
-    { to: "/account", label: "Account", type: "icon" as const, Icon: User },
-    { to: "/cart", label: "Cart", type: "icon" as const, Icon: ShoppingBag },
+    { to: "/", label: "Home", Icon: Home },
+    { to: "/categories", label: "Categories", Icon: LayoutGrid },
+    { to: "/search", label: "Search", Icon: Search },
+    { to: "/wishlist", label: "Wishlist", Icon: Heart },
+    { to: "/cart", label: "Bag", Icon: ShoppingBag },
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
-      {/* Free delivery nudge */}
-      <div className="flex items-center gap-1.5 border-t border-[#D4EDBA] bg-[#EBF5E0] px-3 py-1.5">
-        <span className="text-[11px] text-[#388E3C]">
-          🚚 Add <strong>₹399</strong> more to get <strong>FREE delivery</strong>
-        </span>
-      </div>
-
-      {/* Tab bar */}
-      <nav className="border-t border-[#EBEBEB] bg-white pb-[env(safe-area-inset-bottom)]">
-        <ul className="flex h-[56px] items-stretch">
-          {tabs.map((t) => {
-            const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
-            return (
-              <li key={t.to} className="flex-1">
-                <Link to={t.to} className="flex h-full flex-col items-center justify-center gap-0.5">
-                  {t.type === "me" ? (
-                    <span
-                      className={`flex h-[22px] w-[22px] items-center justify-center rounded text-[9px] font-black text-white ${active ? "bg-[#00AFEF]" : "bg-[#757575]"}`}
-                    >
-                      me
-                    </span>
-                  ) : (
-                    <div className="relative">
-                      <t.Icon
-                        className={`h-[22px] w-[22px] ${active ? "text-[#00AFEF]" : "text-[#757575]"}`}
-                        strokeWidth={active ? 2.2 : 1.8}
-                      />
-                      {t.to === "/cart" && count > 0 && (
-                        <span className="absolute -right-2 -top-1.5 grid h-[14px] min-w-[14px] place-items-center rounded-full bg-[#F04438] px-0.5 text-[9px] font-bold text-white leading-none">
-                          {count > 9 ? "9+" : count}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <span className={`text-[10px] font-medium ${active ? "text-[#00AFEF]" : "text-[#757575]"}`}>
-                    {t.label}
+    <nav
+      aria-label="Quick navigation"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5EAE1] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <ul className="flex h-14 items-stretch">
+        {tabs.map(({ to, label, Icon }) => {
+          const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+          const badgeCount = to === "/cart" ? count : to === "/wishlist" ? wishlist.length : 0;
+          const content = (
+            <>
+              <span className="relative">
+                <Icon
+                  className={`h-[20px] w-[20px] ${active ? "text-[#008FC2]" : "text-[#687267]"}`}
+                  strokeWidth={active ? 2.1 : 1.7}
+                />
+                {badgeCount > 0 && (
+                  <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#008FC2] px-1 text-[9px] font-bold leading-none text-white">
+                    {badgeCount > 9 ? "9+" : badgeCount}
                   </span>
+                )}
+              </span>
+              <span
+                className={`text-[9px] font-semibold ${active ? "text-[#008FC2]" : "text-[#687267]"}`}
+              >
+                {label}
+              </span>
+            </>
+          );
+          return (
+            <li key={to} className="flex-1">
+              {to === "/cart" ? (
+                <button
+                  type="button"
+                  onClick={openCartDrawer}
+                  aria-label={`Open shopping bag${count ? `, ${count} items` : ""}`}
+                  className="flex h-full w-full flex-col items-center justify-center gap-0.5"
+                >
+                  {content}
+                </button>
+              ) : to === "/search" ? (
+                <Link
+                  to="/search"
+                  search={{ q: "" }}
+                  className="flex h-full flex-col items-center justify-center gap-0.5"
+                >
+                  {content}
                 </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </div>
+              ) : (
+                <Link
+                  to={to}
+                  aria-current={active ? "page" : undefined}
+                  className="flex h-full flex-col items-center justify-center gap-0.5"
+                >
+                  {content}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

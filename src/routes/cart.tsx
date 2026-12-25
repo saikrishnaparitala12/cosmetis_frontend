@@ -3,10 +3,10 @@ import { Minus, Plus, Trash2, ShoppingBag, Tag, Truck, ChevronRight } from "luci
 import { useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { couponsApi } from "@/lib/api";
+import { couponsApi, getApiErrorMessage } from "@/lib/api";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Your Bag — Mamaearth" }] }),
+  head: () => ({ meta: [{ title: "Your Bag — Beauty Boutique" }] }),
   component: CartPage,
 });
 
@@ -29,8 +29,8 @@ function CartPage() {
       const result = await couponsApi.validate(code, subtotal);
       setCouponDiscount(result.discount);
       setCouponApplied(true);
-    } catch (err: any) {
-      setCouponError(err?.response?.data?.message ?? "Invalid coupon code");
+    } catch (err: unknown) {
+      setCouponError(getApiErrorMessage(err, "Invalid coupon code"));
       setCouponApplied(false);
       setCouponDiscount(0);
     } finally {
@@ -44,7 +44,7 @@ function CartPage() {
     if (isAuthenticated) {
       navigate({ to: "/checkout" });
     } else {
-      navigate({ to: "/sign-in", search: { next: "/checkout" } as any });
+      navigate({ to: "/sign-in", search: { next: "/checkout" } });
     }
   }
 
@@ -59,7 +59,10 @@ function CartPage() {
         <ShoppingBag className="h-20 w-20 text-[#C4C4C4]" />
         <h1 className="text-xl font-extrabold text-[#1D1D1D]">Your bag is empty</h1>
         <p className="text-sm text-[#727272]">Looks like you haven't added anything yet.</p>
-        <Link to="/" className="mt-2 rounded-full bg-[#00AFEF] px-8 py-3 text-sm font-bold uppercase text-white hover:bg-[#0099d4] transition-colors">
+        <Link
+          to="/"
+          className="mt-2 rounded-full bg-[#00AFEF] px-8 py-3 text-sm font-bold uppercase text-white hover:bg-[#0099d4] transition-colors"
+        >
           Continue Shopping
         </Link>
       </div>
@@ -68,7 +71,9 @@ function CartPage() {
 
   const PriceSummary = () => (
     <div className="rounded-2xl border border-[#E6E8E7] bg-white p-4">
-      <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wide text-[#1D1D1D]">Price Details</h3>
+      <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wide text-[#1D1D1D]">
+        Price Details
+      </h3>
       <div className="flex flex-col gap-2.5 text-xs text-[#727272]">
         <div className="flex justify-between">
           <span>Total MRP ({items.length} items)</span>
@@ -82,7 +87,7 @@ function CartPage() {
         )}
         {couponApplied && (
           <div className="flex justify-between text-[#59A30E] font-semibold">
-            <span>Coupon Discount (MAMA10)</span>
+            <span>Coupon Discount</span>
             <span>-₹{couponDiscount}</span>
           </div>
         )}
@@ -97,7 +102,7 @@ function CartPage() {
           <span>₹{total}</span>
         </div>
       </div>
-      {(savings + couponDiscount) > 0 && (
+      {savings + couponDiscount > 0 && (
         <div className="mt-3 rounded-lg bg-[#EBF5E0] px-3 py-2 text-xs font-semibold text-[#59A30E]">
           🎉 You save ₹{savings + couponDiscount} on this order!
         </div>
@@ -131,7 +136,10 @@ function CartPage() {
           <div className="mb-3 rounded-xl bg-white border border-[#E6E8E7] px-4 py-3">
             <div className="flex items-center gap-2 text-xs text-[#727272] mb-1.5">
               <Truck className="h-3.5 w-3.5 text-[#00AFEF]" />
-              <span>Add items worth <strong className="text-[#1D1D1D]">₹{299 - subtotal}</strong> more for FREE delivery</span>
+              <span>
+                Add items worth <strong className="text-[#1D1D1D]">₹{299 - subtotal}</strong> more
+                for FREE delivery
+              </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-[#E6E8E7]">
               <div
@@ -146,7 +154,10 @@ function CartPage() {
           {/* Left — cart items */}
           <div className="flex flex-col gap-3">
             {items.map((i) => (
-              <div key={i.product.id} className="flex gap-3 rounded-2xl border border-[#E6E8E7] bg-white p-3">
+              <div
+                key={i.product.id}
+                className="flex gap-3 rounded-2xl border border-[#E6E8E7] bg-white p-3"
+              >
                 <Link to="/product/$id" params={{ id: i.product.id }}>
                   <img
                     src={i.product.images?.[0] ?? ""}
@@ -155,15 +166,27 @@ function CartPage() {
                   />
                 </Link>
                 <div className="flex flex-1 flex-col min-w-0">
-                  <p className="text-[10px] font-bold uppercase text-[#727272]">{i.product.brand}</p>
-                  <Link to="/product/$id" params={{ id: i.product.id }} className="line-clamp-2 text-xs font-medium text-[#1D1D1D] md:text-sm">
+                  <p className="text-[10px] font-bold uppercase text-[#727272]">
+                    {i.product.brand}
+                  </p>
+                  <Link
+                    to="/product/$id"
+                    params={{ id: i.product.id }}
+                    className="line-clamp-2 text-xs font-medium text-[#1D1D1D] md:text-sm"
+                  >
                     {i.product.name}
                   </Link>
                   <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-sm font-extrabold text-[#1D1D1D]">₹{i.product.sale_price ?? i.product.price ?? 0}</span>
-                    {i.product.sale_price && i.product.price && i.product.price > i.product.sale_price && (
-                      <span className="text-[11px] text-[#727272] line-through">₹{i.product.price}</span>
-                    )}
+                    <span className="text-sm font-extrabold text-[#1D1D1D]">
+                      ₹{i.product.sale_price ?? i.product.price ?? 0}
+                    </span>
+                    {i.product.sale_price &&
+                      i.product.price &&
+                      i.product.price > i.product.sale_price && (
+                        <span className="text-[11px] text-[#727272] line-through">
+                          ₹{i.product.price}
+                        </span>
+                      )}
                   </div>
                   <div className="mt-2 flex items-center justify-between">
                     <div className="flex items-center gap-0 rounded-lg border border-[#E6E8E7] overflow-hidden">
@@ -173,7 +196,9 @@ function CartPage() {
                       >
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="w-8 text-center text-xs font-bold text-[#1D1D1D]">{i.qty}</span>
+                      <span className="w-8 text-center text-xs font-bold text-[#1D1D1D]">
+                        {i.qty}
+                      </span>
                       <button
                         onClick={() => setQty(i.product.id, i.qty + 1)}
                         className="grid h-8 w-8 place-items-center text-[#727272] hover:bg-[#F5F5F5]"
@@ -181,7 +206,11 @@ function CartPage() {
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
-                    <button onClick={() => remove(i.product.id)} aria-label="Remove" className="text-[#F04438] hover:opacity-70">
+                    <button
+                      onClick={() => remove(i.product.id)}
+                      aria-label="Remove"
+                      className="text-[#F04438] hover:opacity-70"
+                    >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -195,15 +224,28 @@ function CartPage() {
                 <Tag className="h-4 w-4 shrink-0 text-[#00AFEF]" />
                 <input
                   value={coupon}
-                  onChange={(e) => { setCoupon(e.target.value); setCouponError(""); setCouponApplied(false); setCouponDiscount(0); }}
-                  placeholder="Enter coupon code (try MAMA10)"
+                  onChange={(e) => {
+                    setCoupon(e.target.value);
+                    setCouponError("");
+                    setCouponApplied(false);
+                    setCouponDiscount(0);
+                  }}
+                  placeholder="Enter coupon code"
                   className="flex-1 text-xs outline-none placeholder:text-[#C4C4C4] text-[#1D1D1D]"
                 />
-                <button onClick={applyCoupon} disabled={isValidating} className="text-xs font-bold text-[#00AFEF] hover:underline disabled:opacity-50">
+                <button
+                  onClick={applyCoupon}
+                  disabled={isValidating}
+                  className="text-xs font-bold text-[#00AFEF] hover:underline disabled:opacity-50"
+                >
                   {isValidating ? "..." : "Apply"}
                 </button>
               </div>
-              {couponApplied && <p className="mt-1.5 text-[11px] font-semibold text-[#59A30E]">✓ Coupon applied! You save ₹{couponDiscount}</p>}
+              {couponApplied && (
+                <p className="mt-1.5 text-[11px] font-semibold text-[#59A30E]">
+                  ✓ Coupon applied! You save ₹{couponDiscount}
+                </p>
+              )}
               {couponError && <p className="mt-1.5 text-[11px] text-[#F04438]">{couponError}</p>}
             </div>
 
@@ -223,7 +265,7 @@ function CartPage() {
       </div>
 
       {/* Mobile bottom checkout bar */}
-      <div className="fixed inset-x-0 bottom-[88px] z-30 flex items-center gap-3 border-t border-[#E6E8E7] bg-white p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-[56px] z-30 flex items-center gap-3 border-t border-[#E6E8E7] bg-white p-3 md:hidden">
         <div>
           <p className="text-[10px] text-[#727272] line-through">₹{mrpTotal}</p>
           <p className="text-base font-extrabold text-[#1D1D1D]">₹{total}</p>

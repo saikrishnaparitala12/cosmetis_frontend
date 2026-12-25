@@ -5,7 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: 'Open Sans', sans-serif;
+  --font-sans: "Open Sans", sans-serif;
+  --font-heading: "Poppins", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -135,7 +136,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: 'Open Sans', sans-serif;
+    font-family: "Open Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -198,6 +199,6 @@
   }
   .slick-dots li.slick-active button:before {
     opacity: 0.9;
-    color: #00AFEF;
+    color: #00afef;
   }
 }

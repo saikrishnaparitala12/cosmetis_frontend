@@ -15,6 +15,7 @@ export interface Product {
   reviews_count?: number;
   size?: string;
   featured?: boolean;
+  tag?: string;
   images: string[];
   tags?: string[];
 }

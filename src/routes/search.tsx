@@ -1,113 +1,161 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Search as SearchIcon, X, TrendingUp } from "lucide-react";
-import { productsApi, categoriesApi } from "@/lib/api";
+import { Search as SearchIcon, X } from "lucide-react";
+import { categoriesApi, productsApi } from "@/lib/api";
 import { ProductGrid } from "@/features/products/components/ProductGrid";
-
-const TRENDING = ["Face Wash", "Sunscreen", "Hair Oil", "Shampoo", "Serum", "Lip Balm", "Moisturizer", "Vitamin C"];
+import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 
 export const Route = createFileRoute("/search")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : "",
+  }),
+  head: () => ({ meta: [{ title: "Search Products — Beauty Boutique" }] }),
   component: SearchPage,
 });
 
 function SearchPage() {
-  const [q, setQ] = useState("");
-  const { data = [] } = useQuery({
-    queryKey: ["search", q],
-    queryFn: () => (q ? productsApi.search(q) : productsApi.getAll()),
-  });
-  const { data: categories = [] } = useQuery({
-    queryKey: ["categories"],
-    queryFn: categoriesApi.getAll,
+  const navigate = useNavigate();
+  const { q: urlQuery } = Route.useSearch();
+  const [query, setQuery] = useState(urlQuery);
+  const [debounced, setDebounced] = useState(urlQuery.trim());
+  const categoriesQuery = useQuery({ queryKey: ["categories"], queryFn: categoriesApi.getAll });
+  const productsQuery = useQuery({
+    queryKey: ["store-search", debounced],
+    queryFn: () => (debounced ? productsApi.search(debounced) : productsApi.getAll()),
   });
 
+  useEffect(() => {
+    setQuery(urlQuery);
+    setDebounced(urlQuery.trim());
+  }, [urlQuery]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(query.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    navigate({ to: "/search", search: { q: query.trim() } });
+  }
+
+  const products = productsQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
+
   return (
-    <div className="flex flex-col bg-white min-h-full">
-      {/* Search Bar */}
-      <div className="sticky top-0 z-30 bg-white border-b border-[#E6E8E7] p-3 shadow-sm">
+    <div className="min-h-full bg-white">
+      <div className="border-b border-[#E8ECE6] bg-[#F8FAF7] px-4 py-5 md:py-8">
         <div className="mx-auto max-w-7xl">
-          <div className="flex h-11 items-center gap-2 rounded-xl border border-[#E6E8E7] bg-[#F5F5F5] px-3 focus-within:border-[#00AFEF] focus-within:bg-white transition-colors">
-            <SearchIcon className="h-4 w-4 text-[#727272] shrink-0" />
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[.15em] text-[#638250]">
+            Beauty Boutique
+          </p>
+          <h1 className="mb-4 text-xl font-bold tracking-tight text-[#293329] md:text-3xl">
+            Find something for your routine
+          </h1>
+          <form
+            onSubmit={submit}
+            role="search"
+            className="flex h-12 max-w-2xl items-center gap-2 rounded-xl border border-[#DDE5DA] bg-white px-3 focus-within:border-[#00AFEF] focus-within:ring-2 focus-within:ring-[#00AFEF]/15"
+          >
+            <SearchIcon className="h-4 w-4 shrink-0 text-[#6F796D]" />
+            <label className="sr-only" htmlFor="store-search">
+              Search products
+            </label>
             <input
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search for Ubtan, Face Wash, Shampoo..."
-              className="flex-1 bg-transparent text-sm text-[#1D1D1D] outline-none placeholder:text-[#727272]"
+              id="store-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products, brands or categories"
+              autoComplete="off"
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#293329] outline-none placeholder:text-[#8A9387]"
             />
-            {q && (
-              <button onClick={() => setQ("")} className="text-[#727272] hover:text-[#1D1D1D]">
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  setDebounced("");
+                  navigate({ to: "/search", search: { q: "" } });
+                }}
+                className="grid h-8 w-8 place-items-center rounded-full text-[#687166] hover:bg-[#F1F5EF]"
+              >
                 <X className="h-4 w-4" />
               </button>
             )}
-          </div>
+            <button
+              type="submit"
+              className="rounded-lg bg-[#00AFEF] px-4 py-2 text-xs font-bold text-white hover:bg-[#008FC2]"
+            >
+              Search
+            </button>
+          </form>
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl p-4 md:px-6">
-        {!q ? (
-          <>
-            {/* Trending searches */}
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="h-4 w-4 text-[#F04438]" />
-                <h2 className="text-sm font-bold text-[#1D1D1D]">Trending Searches</h2>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {TRENDING.map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setQ(t)}
-                    className="rounded-full border border-[#00AFEF] bg-[#F0FFFC] px-3 py-1.5 text-xs font-medium text-[#00AFEF] hover:bg-[#00AFEF] hover:text-white transition-colors"
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
+      <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-6 md:py-8">
+        {!query.trim() && categories.length > 0 && (
+          <section className="mb-7">
+            <h2 className="mb-3 text-sm font-bold text-[#2F382E] md:text-base">
+              Browse by category
+            </h2>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+              {categories.slice(0, 8).map((category) => (
+                <Link
+                  key={category.id}
+                  to="/category/$slug"
+                  params={{ slug: category.slug }}
+                  className="group flex flex-col items-center gap-2 rounded-xl px-1 py-2 text-center"
+                >
+                  <span className="grid h-[58px] w-[58px] place-items-center rounded-full border border-[#E5EAE1] bg-[#F8FAF6] transition group-hover:border-[#00AFEF] group-hover:bg-[#F1FAFD]">
+                    <CategorySketchIcon slug={category.slug} name={category.name} color="#4D6250" />
+                  </span>
+                  <span className="text-[10px] font-semibold leading-tight text-[#394339] group-hover:text-[#008FC2]">
+                    {category.name}
+                  </span>
+                </Link>
+              ))}
             </div>
+          </section>
+        )}
 
-            {/* Browse categories */}
-            <div className="mb-6">
-              <h2 className="mb-3 text-sm font-bold text-[#1D1D1D]">Browse Categories</h2>
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                {categories.slice(0, 8).map((c) => (
-                  <Link
-                    key={c.id}
-                    to="/category/$slug"
-                    params={{ slug: c.slug }}
-                    className="flex flex-col items-center gap-1 group"
-                  >
-                    <span className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl border border-[#E6E8E7] bg-[#F5F5F5] transition-transform group-hover:scale-105">
-                      {c.image && <img src={c.image} alt={c.name} className="h-full w-full object-cover" loading="lazy" />}
-                    </span>
-                    <span className="text-center text-[10px] font-semibold text-[#1D1D1D] leading-tight">{c.name}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <h2 className="mb-3 text-sm font-bold text-[#1D1D1D]">All Products</h2>
-            <ProductGrid products={data} />
-          </>
-        ) : (
-          <>
-            <p className="mb-4 text-xs text-[#727272]">
-              {data.length} results for "<span className="font-semibold text-[#1D1D1D]">{q}</span>"
-            </p>
-            {data.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-16 text-center">
-                <SearchIcon className="h-12 w-12 text-[#C4C4C4]" />
-                <p className="text-sm font-semibold text-[#1D1D1D]">No results found for "{q}"</p>
-                <p className="text-xs text-[#727272]">Try different keywords or browse categories</p>
-                <button onClick={() => setQ("")} className="rounded-full bg-[#00AFEF] px-5 py-2 text-xs font-bold text-white">
-                  Clear Search
-                </button>
-              </div>
-            ) : (
-              <ProductGrid products={data} />
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#2F382E] md:text-base">
+              {debounced ? `Results for “${debounced}”` : "Products"}
+            </h2>
+            {!productsQuery.isPending && !productsQuery.isError && (
+              <p className="mt-1 text-[11px] text-[#737373]">
+                {products.length} {products.length === 1 ? "product" : "products"}
+              </p>
             )}
-          </>
+          </div>
+        </div>
+
+        {productsQuery.isPending ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div key={index} className="aspect-[.72] animate-pulse rounded-xl bg-[#F3F5F2]" />
+            ))}
+          </div>
+        ) : productsQuery.isError ? (
+          <div role="status" className="rounded-2xl bg-[#F7F8F6] px-4 py-12 text-center">
+            <p className="text-sm font-semibold text-[#384238]">
+              Search is temporarily unavailable.
+            </p>
+            <p className="mt-1 text-xs text-[#737373]">Please try again in a moment.</p>
+          </div>
+        ) : products.length ? (
+          <ProductGrid products={products} />
+        ) : (
+          <div className="rounded-2xl bg-[#F7F8F6] px-4 py-12 text-center">
+            <SearchIcon className="mx-auto h-8 w-8 text-[#93A08F]" />
+            <p className="mt-3 text-sm font-semibold text-[#384238]">No matching products found.</p>
+            <p className="mt-1 text-xs text-[#737373]">
+              Try a different term or browse the categories above.
+            </p>
+          </div>
         )}
       </div>
     </div>
