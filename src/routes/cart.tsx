@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, Tag, Truck, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useCart } from "@/contexts/CartContext";
 import { commerceRepository } from "@/demo/commerceRepository";
-import { DEMO_COUPONS, DEMO_SITE_CONFIG } from "@/demo/siteConfig";
+import { DEMO_SITE_CONFIG } from "@/demo/siteConfig";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Bag — Beauty Boutique" }] }),
@@ -18,6 +19,12 @@ function CartPage() {
   const [couponError, setCouponError] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [isValidating, setIsValidating] = useState(false);
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const shippingThreshold = siteContent?.free_shipping_threshold ?? DEMO_SITE_CONFIG.freeShippingThreshold;
+  const shippingFee = siteContent?.standard_shipping_fee ?? DEMO_SITE_CONFIG.standardShippingFee;
 
   useEffect(() => {
     if (typeof window === "undefined" || subtotal <= 0) return;
@@ -72,8 +79,8 @@ function CartPage() {
   }
 
   const savings = mrpTotal - subtotal;
-  const freeShipping = subtotal >= DEMO_SITE_CONFIG.freeShippingThreshold;
-  const shippingAmount = freeShipping ? 0 : DEMO_SITE_CONFIG.standardShippingFee;
+  const freeShipping = subtotal >= shippingThreshold;
+  const shippingAmount = freeShipping ? 0 : shippingFee;
   const total = subtotal + shippingAmount - couponDiscount;
 
   if (!items.length) {
@@ -162,7 +169,7 @@ function CartPage() {
               <span>
                 Add items worth{" "}
                 <strong className="text-[#1D1D1D]">
-                  ₹{DEMO_SITE_CONFIG.freeShippingThreshold - subtotal}
+                  ₹{shippingThreshold - subtotal}
                 </strong>{" "}
                 more for FREE delivery
               </span>
@@ -171,7 +178,7 @@ function CartPage() {
               <div
                 className="h-1.5 rounded-full bg-[#00AFEF] transition-all"
                 style={{
-                  width: `${Math.min((subtotal / DEMO_SITE_CONFIG.freeShippingThreshold) * 100, 100)}%`,
+                  width: `${Math.min((subtotal / shippingThreshold) * 100, 100)}%`,
                 }}
               />
             </div>

@@ -44,6 +44,10 @@ function ProductPage() {
     queryKey: ["offers"],
     queryFn: commerceRepository.getOffers,
   });
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
   const { data: frequentlyBought = [] } = useQuery({
     queryKey: ["frequently-bought", id],
     queryFn: () => commerceRepository.getFrequentlyBoughtWith(id),
@@ -82,7 +86,7 @@ function ProductPage() {
       return;
     }
     setDeliveryMessage(
-      DEMO_SITE_CONFIG.pincodeAvailability.some((code) => code === normalized)
+      (siteContent?.serviceable_pincodes ?? DEMO_SITE_CONFIG.pincodeAvailability).some((code) => code === normalized)
         ? `Demo delivery is available for ${normalized}. Estimate: 3–5 business days.`
         : `Delivery to ${normalized} is a demo estimate. Try one of the sample pincodes.`,
     );

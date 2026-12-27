@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Copy, Gift, Tag, TicketCheck, Truck } from "lucide-react";
 import { commerceRepository } from "@/demo/commerceRepository";
-import { DEMO_COUPONS, DEMO_SITE_CONFIG } from "@/demo/siteConfig";
+import { DEMO_SITE_CONFIG } from "@/demo/siteConfig";
 import { ProductCarousel } from "@/features/products/components/ProductCarousel";
 import { useCart } from "@/contexts/CartContext";
 
@@ -22,6 +22,15 @@ function OffersPage() {
     queryKey: ["products", "offers"],
     queryFn: commerceRepository.getProducts,
   });
+  const { data: coupons = [] } = useQuery({
+    queryKey: ["active-coupons"],
+    queryFn: commerceRepository.getCoupons,
+  });
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const shippingThreshold = siteContent?.free_shipping_threshold ?? DEMO_SITE_CONFIG.freeShippingThreshold;
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [copiedCode, setCopiedCode] = useState("");
@@ -76,7 +85,7 @@ function OffersPage() {
             <Truck className="h-5 w-5 text-[#00AEEF]" />
             <span>
               Free demo delivery on orders over{" "}
-              <strong>₹{DEMO_SITE_CONFIG.freeShippingThreshold}</strong>
+              <strong>₹{shippingThreshold}</strong>
             </span>
           </div>
         </div>
@@ -130,7 +139,7 @@ function OffersPage() {
             )}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
-            {DEMO_COUPONS.map((coupon) => (
+            {coupons.map((coupon) => (
               <article
                 key={coupon.id}
                 className="flex flex-col border border-dashed border-[#C9D6D8] bg-white p-4"

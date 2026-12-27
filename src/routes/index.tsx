@@ -221,12 +221,19 @@ function HomePage() {
     queryFn: commerceRepository.getBanners,
     staleTime: Infinity,
   });
+  const siteContentQuery = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
   const productsQuery = useQuery({
     queryKey: ["home-products"],
     queryFn: commerceRepository.getProducts,
     staleTime: Infinity,
   });
   const products = productsQuery.data ?? [];
+  const goodness = siteContentQuery.data?.goodness_strip?.length
+    ? siteContentQuery.data.goodness_strip
+    : GOODNESS;
   const selected =
     HOME_CATEGORY_TABS.find((tab) => tab.id === selectedTab) ?? HOME_CATEGORY_TABS[0];
   const collection = productsForHomeCategory(products, selected.group);
@@ -732,7 +739,7 @@ function HomePage() {
         className="border-y border-[#E2E2E2] bg-white"
       >
         <div className="mx-auto flex max-w-[1190px] items-center justify-start gap-5 overflow-x-auto px-3 py-4 scrollbar-none sm:justify-around sm:gap-2 sm:px-4">
-          {GOODNESS.map((item) => (
+          {goodness.map((item) => (
             <div
               key={item.label}
               className="flex min-w-[82px] shrink-0 flex-col items-center gap-1 text-center"

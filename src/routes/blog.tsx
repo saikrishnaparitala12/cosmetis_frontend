@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { DEMO_BLOG_POSTS } from "@/demo/content";
+import { commerceRepository } from "@/demo/commerceRepository";
 
 export const Route = createFileRoute("/blog")({
   head: () => ({ meta: [{ title: "Beauty Notes — Beauty Boutique" }] }),
@@ -8,6 +10,11 @@ export const Route = createFileRoute("/blog")({
 });
 
 function BlogIndexPage() {
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const posts = siteContent?.blog_posts?.length ? siteContent.blog_posts : DEMO_BLOG_POSTS;
   return (
     <main className="min-h-full bg-white pb-16 md:pb-10">
       <div className="bg-[#F6F7F7]">
@@ -24,7 +31,7 @@ function BlogIndexPage() {
         </div>
       </div>
       <div className="mx-auto grid max-w-[1180px] gap-4 px-4 py-7 sm:grid-cols-2 lg:grid-cols-3 md:px-6">
-        {DEMO_BLOG_POSTS.map((post) => (
+        {posts.map((post) => (
           <article key={post.id} className="overflow-hidden border border-[#E5E5E5] bg-white">
             <Link
               to="/blog/$slug"
@@ -43,7 +50,7 @@ function BlogIndexPage() {
                 <span>{post.category}</span>
                 <span className="flex items-center gap-1 text-[#777]">
                   <Clock3 className="h-3 w-3" />
-                  {post.readMinutes} min read
+                  {post.readMinutes ?? post.read_minutes ?? 0} min read
                 </span>
               </div>
               <h2 className="mt-2 text-base font-bold leading-snug text-[#1D1D1D]">

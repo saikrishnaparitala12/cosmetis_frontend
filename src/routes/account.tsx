@@ -23,7 +23,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { commerceRepository } from "@/demo/commerceRepository";
-import { DEMO_COUPONS } from "@/demo/siteConfig";
 import type { Order, CreateAddressPayload } from "@/lib/api";
 import { useCart } from "@/contexts/CartContext";
 
@@ -578,6 +577,11 @@ function ComingSoonPanel({ label }: { label: string }) {
 function UtilityPanel({ panel, label }: { panel: Panel; label: string }) {
   const [orderUpdates, setOrderUpdates] = useState(true);
   const [offersUpdates, setOffersUpdates] = useState(false);
+  const { data: coupons = [] } = useQuery({
+    queryKey: ["active-coupons"],
+    queryFn: commerceRepository.getCoupons,
+    enabled: panel === "rewards",
+  });
   if (panel === "rewards")
     return (
       <div className="space-y-3">
@@ -585,7 +589,7 @@ function UtilityPanel({ panel, label }: { panel: Panel; label: string }) {
           Sample coupon codes for this demo. They are validated locally and do not represent live
           promotions.
         </p>
-        {DEMO_COUPONS.map((coupon) => (
+        {coupons.map((coupon) => (
           <div
             key={coupon.id}
             className="flex flex-wrap items-center justify-between gap-3 border border-dashed border-[#D8D8D8] bg-white p-4"

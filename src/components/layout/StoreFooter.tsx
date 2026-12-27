@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { CreditCard, RotateCcw, Truck } from "lucide-react";
+import { commerceRepository } from "@/demo/commerceRepository";
+import { DEMO_SITE_CONFIG } from "@/demo/siteConfig";
 
 const ABOUT_LINKS = [
   { label: "About us", to: "/about" },
@@ -92,6 +95,28 @@ function ServiceNote({
 }
 
 export function StoreFooter() {
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const brandName = siteContent?.organizationName ?? DEMO_SITE_CONFIG.brandName;
+  const freeShippingThreshold = siteContent?.free_shipping_threshold ?? DEMO_SITE_CONFIG.freeShippingThreshold;
+  const tagline = siteContent?.tagline ?? "Everyday skincare, haircare, makeup and personal care, gathered in one easy-to-browse storefront.";
+  const footerTitle = typeof siteContent?.footer?.title === "string"
+    ? siteContent.footer.title
+    : "Everyday beauty, easy to explore";
+  const footerNote = typeof siteContent?.footer?.note === "string"
+    ? siteContent.footer.note
+    : "Browse face, hair, makeup, baby and body care collections, discover routine ideas in Beauty Notes, and compare sample products in one place.";
+  const socialHref = (key: string, fallback: string) => {
+    const value = siteContent?.socials?.[key];
+    return typeof value === "string" && value.trim() ? value : fallback;
+  };
+  const socials = SOCIAL_LINKS.map((social) => ({
+    ...social,
+    href: socialHref(social.label.toLowerCase(), social.href),
+  }));
+
   return (
     <footer className="border-t border-[#E4E4E4] bg-[#F6F7F7] px-4 pb-20 pt-9 md:px-6 md:pb-8">
       <div className="mx-auto max-w-[1240px]">
@@ -101,11 +126,10 @@ export function StoreFooter() {
               to="/"
               className="font-heading text-xl font-extrabold tracking-tight text-[#00AEEF]"
             >
-              Beauty Boutique
+              {brandName}
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#555555]">
-              Everyday skincare, haircare, makeup and personal care, gathered in one easy-to-browse
-              storefront.
+              {tagline}
             </p>
             <Link
               to="/all-products"
@@ -124,7 +148,7 @@ export function StoreFooter() {
               Show us some love on social media
             </h2>
             <div className="flex flex-wrap gap-2.5">
-              {SOCIAL_LINKS.map((social) => (
+              {socials.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
@@ -148,7 +172,7 @@ export function StoreFooter() {
           <ServiceNote
             icon={Truck}
             title="Free demo shipping"
-            description="Shown for sample orders of ₹299 or more."
+            description={`Shown for sample orders of ₹${freeShippingThreshold.toLocaleString("en-IN")} or more.`}
           />
           <ServiceNote
             icon={RotateCcw}
@@ -164,13 +188,11 @@ export function StoreFooter() {
 
         <section className="border-b border-[#DDDFDF] py-6">
           <h2 className="font-heading text-lg font-bold text-[#1D1D1D]">
-            Everyday beauty, easy to explore
+            {footerTitle}
           </h2>
           <p className="mt-2 max-w-5xl text-sm leading-relaxed text-[#555555]">
-            Browse face, hair, makeup, baby and body care collections, discover routine ideas in
-            Beauty Notes, and compare sample products in one place. Beauty Boutique is an
-            independent storefront demo with original placeholder artwork and locally stored
-            shopping activity.
+            {footerNote} {brandName} is an independent storefront demo with original placeholder
+            artwork and locally stored shopping activity.
           </p>
           <details className="mt-3 max-w-5xl">
             <summary className="w-fit cursor-pointer text-sm font-bold text-[#008BC3] hover:underline">

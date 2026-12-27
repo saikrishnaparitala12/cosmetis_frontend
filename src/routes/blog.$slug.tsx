@@ -1,12 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Clock3 } from "lucide-react";
 import { DEMO_BLOG_POSTS } from "@/demo/content";
+import { commerceRepository } from "@/demo/commerceRepository";
 
 export const Route = createFileRoute("/blog/$slug")({ component: BlogArticlePage });
 
 function BlogArticlePage() {
   const { slug } = Route.useParams();
-  const post = DEMO_BLOG_POSTS.find((item) => item.slug === slug);
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const posts = siteContent?.blog_posts?.length ? siteContent.blog_posts : DEMO_BLOG_POSTS;
+  const post = posts.find((item) => item.slug === slug);
+  const postDate = post?.date ?? post?.published_at ?? "";
+  const postBody = Array.isArray(post?.body) ? post.body : post?.body ? [post.body] : [];
   if (!post)
     return (
       <main className="mx-auto max-w-2xl px-4 py-20 text-center">
@@ -35,8 +44,8 @@ function BlogArticlePage() {
         <div className="mt-4 flex items-center gap-3 text-[11px] text-[#777]">
           <span>By {post.author}</span>
           <span>·</span>
-          <time dateTime={post.date}>
-            {new Date(`${post.date}T12:00:00`).toLocaleDateString("en-IN", {
+          <time dateTime={postDate}>
+            {postDate && new Date(`${postDate}T12:00:00`).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "long",
               year: "numeric",
@@ -45,7 +54,7 @@ function BlogArticlePage() {
           <span>·</span>
           <span className="flex items-center gap-1">
             <Clock3 className="h-3 w-3" />
-            {post.readMinutes} min read
+            {post.readMinutes ?? post.read_minutes ?? 0} min read
           </span>
         </div>
         <img
@@ -54,7 +63,7 @@ function BlogArticlePage() {
           className="mt-6 aspect-[1.8] w-full object-cover"
         />
         <div className="mx-auto mt-7 max-w-[680px] space-y-5">
-          {post.body.map((paragraph, index) => (
+          {postBody.map((paragraph, index) => (
             <p key={index} className="text-sm leading-7 text-[#444] md:text-base">
               {paragraph}
             </p>

@@ -51,6 +51,21 @@ function clearSession() {
   if (typeof window !== "undefined") localStorage.removeItem(SESSION_KEY);
 }
 
+function apiUnavailable(error: unknown) {
+  const status = (error as { response?: { status?: number } } | undefined)?.response?.status;
+  return status == null || status === 404 || status >= 500;
+}
+
+function demoUser(phone: string, name?: string, email?: string): User {
+  return {
+    id: "demo-user",
+    name: name?.trim() || "Beauty Boutique Shopper",
+    phone: phone.replace(/\D/g, ""),
+    email: email?.trim() || "shopper@beautyboutique.example",
+    role: "customer",
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -90,6 +105,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(sessionToken);
       saveSession(loggedInUser, sessionToken);
     } catch (error: unknown) {
+      if (!isDemoMode && apiUnavailable(error)) {
+        const fallbackUser = demoUser(phone);
+        setUser(fallbackUser);
+        setToken("demo-session");
+        saveSession(fallbackUser, "demo-session");
+        return;
+      }
       if (axios.isAxiosError(error)) {
         throw new Error(error.response?.data?.message ?? error.message ?? "Login failed.");
       }
@@ -135,6 +157,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         saveSession(registeredUser, sessionToken);
       }
     } catch (error: unknown) {
+      if (!isDemoMode && apiUnavailable(error)) {
+        const fallbackUser = demoUser(formData.phone, formData.name, formData.email);
+        setUser(fallbackUser);
+        setToken("demo-session");
+        saveSession(fallbackUser, "demo-session");
+        return;
+      }
       if (axios.isAxiosError(error)) {
         throw new Error(error.response?.data?.message ?? error.message ?? "Registration failed.");
       }

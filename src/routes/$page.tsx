@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, CircleHelp, MapPin, MessageCircle, Sprout } from "lucide-react";
 import { DEMO_FAQS, DEMO_STORES } from "@/demo/content";
+import { commerceRepository } from "@/demo/commerceRepository";
+import type { SiteStore } from "@/lib/api/site-content";
 
 export const Route = createFileRoute("/$page")({ component: StoreInfoPage });
 
@@ -154,21 +157,35 @@ const INFO_PAGES: Record<string, InfoContent> = {
 
 function StoreInfoPage() {
   const { page } = Route.useParams();
-  const info = INFO_PAGES[page];
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const apiInfo = siteContent?.pages?.[page];
+  const info = apiInfo
+    ? {
+        title: apiInfo.title ?? INFO_PAGES[page]?.title ?? page,
+        intro: apiInfo.intro ?? "",
+        paragraphs: apiInfo.paragraphs ?? [],
+        links: apiInfo.links,
+      }
+    : INFO_PAGES[page];
   const [contactSent, setContactSent] = useState(false);
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactMessage, setContactMessage] = useState("");
   const [storeQuery, setStoreQuery] = useState("");
   const [referralCopied, setReferralCopied] = useState(false);
+  const stores = siteContent?.stores?.length ? siteContent.stores : DEMO_STORES;
+  const faqs = siteContent?.faqs?.length ? siteContent.faqs : DEMO_FAQS;
   const matchingStores = useMemo(
     () =>
-      DEMO_STORES.filter((store) =>
+      stores.filter((store) =>
         `${store.name} ${store.city} ${store.state} ${store.pincode}`
           .toLowerCase()
           .includes(storeQuery.trim().toLowerCase()),
       ),
-    [storeQuery],
+    [storeQuery, stores],
   );
 
   if (page === "store-locator")
@@ -213,7 +230,7 @@ function StoreInfoPage() {
       <div className="mx-auto max-w-[1120px] px-4 py-7 md:px-6">
         {page === "faq" ? (
           <div className="max-w-3xl divide-y divide-[#E5E5E5] border-y border-[#E5E5E5]">
-            {DEMO_FAQS.map((faq) => (
+            {faqs.map((faq) => (
               <details key={faq.question} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-semibold text-[#1D1D1D]">
                   <span>
@@ -335,7 +352,7 @@ function StoreLocator({
 }: {
   query: string;
   setQuery: (value: string) => void;
-  stores: typeof DEMO_STORES;
+  stores: Array<(typeof DEMO_STORES)[number] | SiteStore>;
 }) {
   return (
     <main className="min-h-[55vh] bg-white pb-16 md:pb-10">

@@ -2,12 +2,19 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, Minus, Plus, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { DEMO_SITE_CONFIG } from "@/demo/siteConfig";
+import { useQuery } from "@tanstack/react-query";
+import { commerceRepository } from "@/demo/commerceRepository";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 export function CartDrawer() {
   const { items, count, subtotal, mrpTotal, setQty, remove, cartDrawerOpen, closeCartDrawer } =
     useCart();
-  const freeShipping = subtotal >= DEMO_SITE_CONFIG.freeShippingThreshold;
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const shippingThreshold = siteContent?.free_shipping_threshold ?? DEMO_SITE_CONFIG.freeShippingThreshold;
+  const freeShipping = subtotal >= shippingThreshold;
   const savings = mrpTotal - subtotal;
 
   return (
@@ -114,14 +121,14 @@ export function CartDrawer() {
                 <div className="mb-3">
                   <p className="mb-1.5 flex items-center gap-1.5 text-[10px] text-[#555]">
                     <Truck className="h-3.5 w-3.5 text-[#00AEEF]" />
-                    Add ₹{DEMO_SITE_CONFIG.freeShippingThreshold - subtotal} more for free demo
+                    Add ₹{shippingThreshold - subtotal} more for free demo
                     delivery
                   </p>
                   <div className="h-1.5 overflow-hidden bg-[#EEEEEE]">
                     <div
                       className="h-full bg-[#00AEEF] transition-all"
                       style={{
-                        width: `${Math.min(100, (subtotal / DEMO_SITE_CONFIG.freeShippingThreshold) * 100)}%`,
+                        width: `${Math.min(100, (subtotal / shippingThreshold) * 100)}%`,
                       }}
                     />
                   </div>

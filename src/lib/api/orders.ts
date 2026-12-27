@@ -7,6 +7,7 @@ export interface OrderItem {
   price: number;
   sale_price?: number;
   qty: number;
+  variant_id?: string;
   variant_label?: string;
 }
 

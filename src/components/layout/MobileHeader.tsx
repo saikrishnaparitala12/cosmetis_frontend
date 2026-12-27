@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ChevronDown,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 import { useCart } from "@/contexts/CartContext";
+import { commerceRepository } from "@/demo/commerceRepository";
 import {
   HOME_ANNOUNCEMENTS,
   HOME_NAV_CATEGORIES,
@@ -154,6 +156,13 @@ function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number]
 
 export function MobileHeader() {
   const { count, wishlist, openCartDrawer } = useCart();
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const announcements = siteContent?.announcement_bar?.length
+    ? siteContent.announcement_bar
+    : HOME_ANNOUNCEMENTS;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [offerIndex, setOfferIndex] = useState(0);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -162,11 +171,11 @@ export function MobileHeader() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
-      () => setOfferIndex((index) => (index + 1) % HOME_ANNOUNCEMENTS.length),
+      () => setOfferIndex((index) => (index + 1) % announcements.length),
       4500,
     );
     return () => window.clearInterval(timer);
-  }, []);
+  }, [announcements.length]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -187,7 +196,7 @@ export function MobileHeader() {
             aria-live="polite"
             className="mx-auto flex h-7 max-w-[1280px] items-center justify-center px-3 text-center text-[10px] font-semibold sm:text-[11px]"
           >
-            {HOME_ANNOUNCEMENTS[offerIndex]}
+            {announcements[offerIndex % announcements.length]}
           </div>
         </div>
 

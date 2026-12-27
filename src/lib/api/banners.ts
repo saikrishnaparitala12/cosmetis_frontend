@@ -16,7 +16,7 @@ export interface Banner {
 const bannersApi = {
   getAll: async (): Promise<Banner[]> => {
     const { data } = await getApiClient().get<ApiResponse<Banner[]>>("/api/banners");
-    return data.data;
+    return data.data.filter((banner) => banner.is_active !== false);
   },
 };
 

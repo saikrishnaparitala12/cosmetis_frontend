@@ -49,6 +49,13 @@ function SearchPage() {
     queryFn: () =>
       debounced ? commerceRepository.searchProducts(debounced) : commerceRepository.getProducts(),
   });
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
+  const trendingSearches = siteContent?.trending_searches?.length
+    ? siteContent.trending_searches
+    : TRENDING_SEARCHES;
 
   useEffect(() => {
     setRecent(readRecentSearches());
@@ -262,7 +269,7 @@ function SearchPage() {
                 </span>
               )}
               {!debounced &&
-                TRENDING_SEARCHES.slice(0, 6).map((term) => (
+                trendingSearches.slice(0, 6).map((term) => (
                   <button
                     key={term}
                     type="button"

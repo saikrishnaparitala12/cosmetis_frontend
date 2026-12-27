@@ -86,6 +86,10 @@ function CheckoutPage() {
   });
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
+  const { data: siteContent } = useQuery({
+    queryKey: ["site-content"],
+    queryFn: commerceRepository.getSiteContent,
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -93,8 +97,10 @@ function CheckoutPage() {
     setCouponDiscount(Number(window.sessionStorage.getItem("checkout_discount") ?? 0));
   }, []);
 
-  const freeShipping = subtotal >= 299;
-  const shippingAmount = freeShipping ? 0 : 40;
+  const shippingThreshold = siteContent?.free_shipping_threshold ?? 299;
+  const shippingFee = siteContent?.standard_shipping_fee ?? 40;
+  const freeShipping = subtotal >= shippingThreshold;
+  const shippingAmount = freeShipping ? 0 : shippingFee;
   const total = subtotal + shippingAmount - couponDiscount;
 
   const { data: addresses = [], refetch: refetchAddresses } = useQuery({
@@ -126,6 +132,7 @@ function CheckoutPage() {
             price: i.variant?.price ?? i.product.price ?? 0,
             sale_price: i.variant?.sale_price ?? i.product.sale_price,
             qty: i.qty,
+            variant_id: i.variant?.id,
             variant_label: i.variant?.label,
           })),
           address_id: selectedAddr ?? undefined,

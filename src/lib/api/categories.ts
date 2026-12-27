@@ -15,20 +15,25 @@ export interface Category {
 const categoriesApi = {
   getAll: async (): Promise<Category[]> => {
     const { data } = await getApiClient().get<ApiResponse<Category[]>>("/api/categories");
-    return data.data;
+    return data.data.filter((category) => category.is_active !== false);
   },
   getBySlug: async (slug: string): Promise<Category | undefined> => {
     const { data } = await getApiClient().get<ApiResponse<Category>>(`/api/categories/${slug}`);
-    return data.data;
+    return data.data.is_active === false ? undefined : data.data;
   },
   getAZ: async (): Promise<Record<string, Category[]>> => {
     const { data } = await getApiClient().get<ApiResponse<Record<string, Category[]>>>("/api/categories/az");
-    return data.data;
+    return Object.fromEntries(
+      Object.entries(data.data).map(([letter, categories]) => [
+        letter,
+        categories.filter((category) => category.is_active !== false),
+      ]),
+    );
   },
   // Build a tree: parent categories with their sub_categories nested
   getTree: async (): Promise<Category[]> => {
     const { data } = await getApiClient().get<ApiResponse<Category[]>>("/api/categories");
-    const all: Category[] = data.data;
+    const all: Category[] = data.data.filter((category) => category.is_active !== false);
     const map = new Map<string, Category>();
     all.forEach((c) => map.set(c.id, { ...c, sub_categories: [] }));
     const roots: Category[] = [];
