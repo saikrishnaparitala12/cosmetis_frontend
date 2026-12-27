@@ -50,16 +50,21 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
         {banners.map((banner, index) => {
           const content = (
             <>
-              <img
-                src={banner.image}
-                alt={banner.title}
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
-                onError={(event) => {
-                  event.currentTarget.style.visibility = "hidden";
-                }}
-                className="absolute inset-0 h-full w-full object-cover object-[74%_center] sm:object-center"
-              />
+              <picture>
+                {banner.mobile_image && (
+                  <source media="(max-width: 639px)" srcSet={banner.mobile_image} />
+                )}
+                <img
+                  src={banner.image}
+                  alt={banner.title}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  onError={(event) => {
+                    event.currentTarget.style.visibility = "hidden";
+                  }}
+                  className="absolute inset-0 h-full w-full object-cover object-[74%_center] sm:object-center"
+                />
+              </picture>
               <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/45 via-[#111111]/10 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-end px-5 pb-8 sm:justify-center sm:px-10 sm:pb-0 md:px-16">
                 {banner.subtitle && (

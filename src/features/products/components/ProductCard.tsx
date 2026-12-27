@@ -14,10 +14,13 @@ export function ProductCard({ product }: { product: Product }) {
       ? Math.round(((product.price - product.sale_price) / product.price) * 100)
       : 0;
   const displayPrice = product.sale_price ?? product.price ?? 0;
-  const quantity = items.find((item) => item.product.id === product.id)?.qty ?? 0;
+  const cartLine = items.find((item) => item.product.id === product.id);
+  const quantity = items
+    .filter((item) => item.product.id === product.id)
+    .reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[#E4E4E4] bg-white transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,.1)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-[#E4E4E4] bg-white transition-shadow duration-200 hover:shadow-[0_4px_16px_rgba(0,0,0,.08)]">
       <div className="relative aspect-square overflow-hidden bg-[#F6F7F7]">
         <Link
           to="/product/$id"
@@ -102,7 +105,7 @@ export function ProductCard({ product }: { product: Product }) {
               <Star className="h-2.5 w-2.5 fill-white" />
             </span>
             {typeof product.reviews_count === "number" && (
-              <span>{product.reviews_count.toLocaleString("en-IN")} reviews</span>
+              <span>{product.reviews_count.toLocaleString("en-IN")} demo reviews</span>
             )}
           </div>
         )}
@@ -120,7 +123,9 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="mt-2 flex h-9 items-center justify-between overflow-hidden rounded-md border border-[#D6D6D6] bg-white">
             <button
               type="button"
-              onClick={() => setQty(product.id, quantity - 1)}
+              onClick={() =>
+                setQty(product.id, Math.max(0, (cartLine?.qty ?? 0) - 1), cartLine?.variant?.id)
+              }
               aria-label={`Decrease ${product.name} quantity`}
               className="grid h-full w-10 place-items-center text-[#1D1D1D] hover:bg-[#F6F7F7]"
             >
@@ -129,7 +134,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="text-xs font-bold text-[#1D1D1D]">{quantity}</span>
             <button
               type="button"
-              onClick={() => setQty(product.id, quantity + 1)}
+              onClick={() => setQty(product.id, (cartLine?.qty ?? 0) + 1, cartLine?.variant?.id)}
               aria-label={`Increase ${product.name} quantity`}
               className="grid h-full w-10 place-items-center text-[#1D1D1D] hover:bg-[#F6F7F7]"
             >

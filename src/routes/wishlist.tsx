@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
-import { productsApi } from "@/lib/api";
+import { commerceRepository } from "@/demo/commerceRepository";
 import { useCart } from "@/contexts/CartContext";
 import { ProductGrid } from "@/features/products/components/ProductGrid";
 
@@ -12,7 +12,10 @@ export const Route = createFileRoute("/wishlist")({
 
 function WishlistPage() {
   const { wishlist } = useCart();
-  const { data = [] } = useQuery({ queryKey: ["products"], queryFn: productsApi.getAll });
+  const { data = [] } = useQuery({
+    queryKey: ["demo-products"],
+    queryFn: commerceRepository.getProducts,
+  });
   const items = data.filter((p) => wishlist.includes(p.id));
 
   return (

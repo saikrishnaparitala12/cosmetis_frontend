@@ -18,6 +18,29 @@ export interface Product {
   tag?: string;
   images: string[];
   tags?: string[];
+  subcategory?: string;
+  subcategory_slug?: string;
+  colors?: string[];
+  size_options?: string[];
+  variants?: ProductVariant[];
+  benefits?: string[];
+  ingredients?: string[];
+  how_to_use?: string[];
+  skin_types?: string[];
+  hair_types?: string[];
+  bundle_ids?: string[];
+  is_new?: boolean;
+  is_bestseller?: boolean;
+}
+
+export interface ProductVariant {
+  id: string;
+  label: string;
+  size?: string;
+  color?: string;
+  price: number;
+  sale_price?: number;
+  available: boolean;
 }
 
 const productsApi = {
@@ -35,21 +58,29 @@ const productsApi = {
     }
   },
   getByCategory: async (category: string): Promise<Product[]> => {
-    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", { params: { category } });
+    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", {
+      params: { category },
+    });
     return data.data;
   },
   getByBrand: async (brand: string): Promise<Product[]> => {
-    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", { params: { brand } });
+    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", {
+      params: { brand },
+    });
     return data.data;
   },
   getFeatured: async (): Promise<Product[]> => {
-    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", { params: { featured: true } });
+    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", {
+      params: { featured: true },
+    });
     return data.data;
   },
   search: async (q: string): Promise<Product[]> => {
     const query = q.trim().toLowerCase();
     if (!query) return [];
-    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", { params: { q: query } });
+    const { data } = await getApiClient().get<ApiResponse<Product[]>>("/api/products", {
+      params: { q: query },
+    });
     return data.data;
   },
   getReviews: async (productId: string) => {

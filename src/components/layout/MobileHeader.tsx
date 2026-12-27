@@ -12,8 +12,13 @@ import {
   User,
   X,
 } from "lucide-react";
+import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 import { useCart } from "@/contexts/CartContext";
-import { HOME_ANNOUNCEMENTS, HOME_NAV_CATEGORIES } from "@/data/homepageData";
+import {
+  HOME_ANNOUNCEMENTS,
+  HOME_NAV_CATEGORIES,
+  HOME_SUBCATEGORY_ROUTES,
+} from "@/data/homepageData";
 
 function HeaderSearch() {
   const navigate = useNavigate();
@@ -54,11 +59,12 @@ function HeaderSearch() {
 
 function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number] }) {
   const [open, setOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
   if (!category.children.length) {
     return (
       <a
         href={category.route}
-        className="shrink-0 border-b-2 border-transparent px-3 py-3 text-xs font-semibold text-[#1D1D1D] transition hover:border-[#00AEEF] hover:text-[#008BC3]"
+        className="shrink-0 border-b-2 border-transparent px-3 py-2 text-base font-semibold text-[#1D1D1D] transition hover:border-[#00AEEF] hover:text-[#008BC3]"
       >
         {category.label}
       </a>
@@ -68,34 +74,53 @@ function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number]
     <div
       className="relative shrink-0"
       onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseLeave={() => {
+        if (!pinnedOpen) setOpen(false);
+      }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+          setPinnedOpen(false);
+        }
       }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="true"
-        onClick={() => setOpen((value) => !value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
+        aria-controls={`category-menu-${category.id}`}
+        aria-label={`${category.label} categories`}
+        onClick={() => {
+          const next = !pinnedOpen;
+          setPinnedOpen(next);
+          setOpen(next);
         }}
-        className={`flex items-center gap-1 border-b-2 px-3 py-3 text-xs font-semibold transition ${open ? "border-[#00AEEF] text-[#008BC3]" : "border-transparent text-[#1D1D1D] hover:text-[#008BC3]"}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setOpen(false);
+            setPinnedOpen(false);
+          }
+        }}
+        className={`flex items-center gap-1 border-b-2 px-3 py-2 text-base font-semibold transition ${open ? "border-[#00AEEF] text-[#008BC3]" : "border-transparent text-[#1D1D1D] hover:text-[#008BC3]"}`}
       >
         {category.label}
-        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div
+          id={`category-menu-${category.id}`}
           role="menu"
-          className="absolute left-0 top-full z-50 min-w-52 rounded-b-md border border-[#E1E1E1] bg-white p-2 shadow-lg"
+          aria-label={`${category.label} categories`}
+          className="absolute left-0 top-full z-50 min-w-[280px] rounded-b-xl border border-[#E1E1E1] bg-white p-3 shadow-xl"
         >
           <a
             role="menuitem"
             href={category.route}
-            onClick={() => setOpen(false)}
-            className="block rounded-sm px-3 py-2 text-xs font-bold text-[#1D1D1D] hover:bg-[#F6F7F7]"
+            onClick={() => {
+              setOpen(false);
+              setPinnedOpen(false);
+            }}
+            className="mb-1 block rounded-lg border-b border-[#E6E8E7] px-3 py-3 text-sm font-bold text-[#008BC3] hover:bg-[#F6F7F7]"
           >
             Shop all {category.label}
           </a>
@@ -103,10 +128,21 @@ function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number]
             <a
               key={child}
               role="menuitem"
-              href={category.route}
-              onClick={() => setOpen(false)}
-              className="block rounded-sm px-3 py-2 text-xs text-[#333333] hover:bg-[#F6F7F7] hover:text-[#008BC3]"
+              href={HOME_SUBCATEGORY_ROUTES[child] ?? category.route}
+              onClick={() => {
+                setOpen(false);
+                setPinnedOpen(false);
+              }}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#1D1D1D] hover:bg-[#F1F7ED] hover:text-[#008BC3]"
             >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#F7F9F5]">
+                <CategorySketchIcon
+                  slug={child.toLowerCase().replaceAll(" ", "-")}
+                  name={child}
+                  color="#4D6250"
+                  size={28}
+                />
+              </span>
               {child}
             </a>
           ))}
@@ -190,7 +226,7 @@ export function MobileHeader() {
               aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} items` : ""}`}
               className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3]"
             >
-              <Heart className="h-[19px] w-[19px]" strokeWidth={1.7} />
+              <Heart className="h-6 w-6" strokeWidth={1.7} />
               {wishlist.length > 0 && (
                 <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#E53935] px-1 text-[9px] font-bold text-white">
                   {wishlist.length}
@@ -203,7 +239,7 @@ export function MobileHeader() {
               aria-label={`Cart${count ? `, ${count} items` : ""}`}
               className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3]"
             >
-              <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.7} />
+              <ShoppingBag className="h-6 w-6" strokeWidth={1.7} />
               {count > 0 && (
                 <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#E53935] px-1 text-[9px] font-bold text-white">
                   {count}
@@ -214,22 +250,22 @@ export function MobileHeader() {
 
           <nav
             aria-label="Account and shopping"
-            className="ml-auto hidden shrink-0 items-center gap-0.5 sm:gap-1 md:flex"
+            className="ml-auto hidden shrink-0 items-center gap-3 md:flex md:gap-4 lg:gap-5"
           >
             <Link
               to="/account"
               aria-label="My account"
-              className="hidden h-10 min-w-[64px] flex-col items-center justify-center gap-0.5 text-[#1D1D1D] hover:text-[#008BC3] md:flex"
+              className="hidden h-12 min-w-[78px] flex-col items-center justify-center gap-0.5 text-[#1D1D1D] hover:text-[#008BC3] md:flex"
             >
-              <User className="h-[18px] w-[18px]" strokeWidth={1.7} />
+              <User className="h-6 w-6" strokeWidth={1.7} />
               <span className="text-[9px] font-medium">My Account</span>
             </Link>
             <Link
               to="/wishlist"
               aria-label={`Wishlist${wishlist.length ? `, ${wishlist.length} items` : ""}`}
-              className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3] md:h-10 md:w-[58px] md:flex-col md:gap-0.5"
+              className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3] md:h-12 md:w-[72px] md:flex-col md:gap-0.5"
             >
-              <Heart className="h-[19px] w-[19px]" strokeWidth={1.7} />
+              <Heart className="h-6 w-6" strokeWidth={1.7} />
               <span className="hidden text-[9px] font-medium md:block">Wishlist</span>
               {wishlist.length > 0 && (
                 <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#E53935] px-1 text-[9px] font-bold text-white">
@@ -241,9 +277,9 @@ export function MobileHeader() {
               type="button"
               onClick={openCartDrawer}
               aria-label={`Cart${count ? `, ${count} items` : ""}`}
-              className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3] md:h-10 md:w-[58px] md:flex-col md:gap-0.5"
+              className="relative flex h-9 w-8 items-center justify-center text-[#1D1D1D] hover:text-[#008BC3] md:h-12 md:w-[72px] md:flex-col md:gap-0.5"
             >
-              <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.7} />
+              <ShoppingBag className="h-6 w-6" strokeWidth={1.7} />
               <span className="hidden text-[9px] font-medium md:block">Cart {count}</span>
               {count > 0 && (
                 <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#E53935] px-1 text-[9px] font-bold text-white md:hidden">
@@ -257,14 +293,14 @@ export function MobileHeader() {
         <div className="hidden border-t border-[#E5E5E5] md:block">
           <nav
             aria-label="Shop categories"
-            className="scrollbar-none mx-auto flex h-11 max-w-[1280px] items-center gap-1 overflow-x-auto px-3 lg:px-6"
+            className="mx-auto flex min-h-12 max-w-[1280px] flex-wrap items-center gap-1 overflow-visible px-3 py-1 lg:px-6"
           >
             {HOME_NAV_CATEGORIES.map((category) => (
               <MegaMenu key={category.id} category={category} />
             ))}
             <Link
               to="/categories"
-              className="ml-auto shrink-0 px-3 py-3 text-xs font-semibold text-[#1D1D1D] hover:text-[#008BC3]"
+              className="ml-auto shrink-0 px-3 py-2 text-base font-semibold text-[#1D1D1D] hover:text-[#008BC3]"
             >
               All Categories
             </Link>
@@ -353,7 +389,7 @@ export function MobileHeader() {
                       {category.children.map((child) => (
                         <a
                           key={child}
-                          href={category.route}
+                          href={HOME_SUBCATEGORY_ROUTES[child] ?? category.route}
                           onClick={() => setDrawerOpen(false)}
                           className="text-[11px] text-[#555555] hover:text-[#008BC3]"
                         >

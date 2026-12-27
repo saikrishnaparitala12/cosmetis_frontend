@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
-import { categoriesApi, productsApi } from "@/lib/api";
+import { commerceRepository } from "@/demo/commerceRepository";
 import { ProductGrid } from "@/features/products/components/ProductGrid";
 import { CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
 
@@ -26,18 +26,18 @@ function CategoryPage() {
 
   const cat = useQuery({
     queryKey: ["category", slug],
-    queryFn: () => categoriesApi.getBySlug(slug),
+    queryFn: () => commerceRepository.getCategory(slug),
   });
 
   // Fetch all categories to find sub-categories of current category
   const allCats = useQuery({
     queryKey: ["categories"],
-    queryFn: categoriesApi.getAll,
+    queryFn: commerceRepository.getCategories,
   });
 
   const items = useQuery({
     queryKey: ["products", "category", slug],
-    queryFn: () => productsApi.getByCategory(slug),
+    queryFn: () => commerceRepository.getProductsByCategory(slug),
   });
 
   // Sub-categories of the current category

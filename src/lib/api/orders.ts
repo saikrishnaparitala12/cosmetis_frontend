@@ -7,6 +7,7 @@ export interface OrderItem {
   price: number;
   sale_price?: number;
   qty: number;
+  variant_label?: string;
 }
 
 export interface Order {
@@ -54,15 +55,23 @@ const ordersApi = {
     return data.data;
   },
   cancel: async (id: string, token: string): Promise<Order> => {
-    const { data } = await getApiClient().post<ApiResponse<Order>>(`/api/orders/${id}/cancel`, {}, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const { data } = await getApiClient().post<ApiResponse<Order>>(
+      `/api/orders/${id}/cancel`,
+      {},
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
     return data.data;
   },
   updateStatus: async (id: string, status: Order["status"], adminToken: string): Promise<Order> => {
-    const { data } = await getApiClient().patch<ApiResponse<Order>>(`/api/orders/${id}`, { status }, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
+    const { data } = await getApiClient().patch<ApiResponse<Order>>(
+      `/api/orders/${id}`,
+      { status },
+      {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      },
+    );
     return data.data;
   },
 };

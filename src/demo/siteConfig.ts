@@ -1,0 +1,88 @@
+export const DEMO_SITE_CONFIG = {
+  brandName: "Beauty Boutique",
+  freeShippingThreshold: 299,
+  standardShippingFee: 40,
+  demoModeLabel: "DEMO STORE",
+  contactEmail: "hello@beautyboutique.example",
+  contactPhone: "+91 90000 00000",
+  supportHours: "Monday to Saturday, 9:00 AM to 6:00 PM IST",
+  pincodeAvailability: ["110001", "400001", "560001", "600001", "700001", "500001"],
+} as const;
+
+export const DEMO_COUPONS = [
+  {
+    id: "welcome10",
+    code: "WELCOME10",
+    kind: "percent" as const,
+    value: 10,
+    minimum: 500,
+    cap: 200,
+    description: "10% off orders above ₹500, up to ₹200",
+  },
+  {
+    id: "routine15",
+    code: "ROUTINE15",
+    kind: "percent" as const,
+    value: 15,
+    minimum: 999,
+    cap: 300,
+    description: "15% off orders above ₹999, up to ₹300",
+  },
+  {
+    id: "glow150",
+    code: "GLOW150",
+    kind: "flat" as const,
+    value: 150,
+    minimum: 1499,
+    cap: 150,
+    description: "₹150 off orders above ₹1,499",
+  },
+];
+
+export const DEMO_BANNERS = [
+  {
+    id: "home-everyday",
+    title: "A little care, every day",
+    subtitle: "BEAUTY BOUTIQUE · DEMO COLLECTION",
+    image: "/mock/images/hero-everyday.svg",
+    mobile_image: "/mock/images/hero-mobile-everyday.svg",
+    cta: "Shop favourites",
+    href: "/all-products",
+  },
+  {
+    id: "home-routine",
+    title: "Find a routine that feels like yours",
+    subtitle: "SKINCARE, HAIRCARE AND MORE",
+    image: "/mock/images/hero-routine.svg",
+    mobile_image: "/mock/images/hero-mobile-routine.svg",
+    cta: "Explore routines",
+    href: "/category/skin",
+  },
+  {
+    id: "home-favourites",
+    title: "Make room for a new favourite",
+    subtitle: "THOUGHTFUL PICKS FOR YOUR EVERYDAY",
+    image: "/mock/images/hero-favourites.svg",
+    mobile_image: "/mock/images/hero-mobile-favourites.svg",
+    cta: "Discover more",
+    href: "/all-products",
+  },
+  {
+    id: "home-soft-glow",
+    title: "A softer kind of glow",
+    subtitle: "DEMO OFFER · SELECTED FACE CARE",
+    image: "/mock/images/hero-glow.svg",
+    mobile_image: "/mock/images/hero-mobile-glow.svg",
+    cta: "Shop face care",
+    href: "/category/skin",
+  },
+  {
+    id: "home-botanicals",
+    title: "Botanical care for your routine",
+    subtitle: "DEMO COLLECTION · BEAUTY BOUTIQUE",
+    image: "/mock/images/hero-botanicals.svg",
+    mobile_image: "/mock/images/hero-mobile-botanicals.svg",
+    cta: "Explore hair care",
+    href: "/category/hair",
+  },
+];

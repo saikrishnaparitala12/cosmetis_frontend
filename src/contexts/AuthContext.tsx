@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import axios from "axios";
 import { apiUrl } from "@/lib/api/config";
+import { isDemoMode } from "@/demo/commerceRepository";
 
 export interface User {
   id: string;
@@ -13,7 +14,7 @@ export interface User {
 export interface RegisterData {
   name: string;
   phone: string;
-  password: string;
+  password?: string;
   email?: string;
 }
 
@@ -22,36 +23,37 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (phone: string, password: string) => Promise<void>;
+  login: (phone: string, password?: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
   updateUser: (data: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
-const SESSION_KEY = "mamaearth_session_v1";
+const SESSION_KEY = "beauty_boutique_demo_session_v1";
 
 function loadSession(): { user: User; token: string } | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const value = localStorage.getItem(SESSION_KEY);
+    return value ? (JSON.parse(value) as { user: User; token: string }) : null;
   } catch {
     return null;
   }
 }
 
 function saveSession(user: User, token: string) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ user, token }));
+  if (typeof window !== "undefined")
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ user, token }));
 }
 
 function clearSession() {
-  localStorage.removeItem(SESSION_KEY);
+  if (typeof window !== "undefined") localStorage.removeItem(SESSION_KEY);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser]       = useState<User | null>(null);
-  const [token, setToken]     = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -62,80 +64,111 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = async (phone: string, password: string) => {
+  async function login(phone: string, password?: string) {
     setIsLoading(true);
     try {
+      if (isDemoMode) {
+        const digits = phone.replace(/\D/g, "");
+        if (!digits) throw new Error("Enter a mobile number to continue.");
+        const demoUser: User = {
+          id: "demo-user",
+          name: "Beauty Boutique Shopper",
+          phone: digits,
+          email: "shopper@beautyboutique.example",
+          role: "customer",
+        };
+        setUser(demoUser);
+        setToken("demo-session");
+        saveSession(demoUser, "demo-session");
+        return;
+      }
+
       const { data } = await axios.post(apiUrl("/api/users/login"), { phone, password });
       if (!data.success) throw new Error(data.message || "Login failed");
-      const { user: u, token: t } = data.data;
-      setUser(u);
-      setToken(t);
-      saveSession(u, t);
-    } catch (err: any) {
-      // axios wraps non-2xx as errors — extract the backend message
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Login failed. Please try again.";
-      throw new Error(msg);
+      const { user: loggedInUser, token: sessionToken } = data.data;
+      setUser(loggedInUser);
+      setToken(sessionToken);
+      saveSession(loggedInUser, sessionToken);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(error.response?.data?.message ?? error.message ?? "Login failed.");
+      }
+      throw error instanceof Error ? error : new Error("Login failed.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
-  const register = async (formData: RegisterData) => {
+  async function register(formData: RegisterData) {
     setIsLoading(true);
     try {
+      if (isDemoMode) {
+        const demoUser: User = {
+          id: "demo-user",
+          name: formData.name.trim() || "Beauty Boutique Shopper",
+          phone: formData.phone.replace(/\D/g, ""),
+          email: formData.email?.trim() || "shopper@beautyboutique.example",
+          role: "customer",
+        };
+        setUser(demoUser);
+        setToken("demo-session");
+        saveSession(demoUser, "demo-session");
+        return;
+      }
+
       const { data } = await axios.post(apiUrl("/api/users/register"), {
-        name:     formData.name,
-        phone:    formData.phone,
-        password: formData.password,
-        email:    formData.email || undefined,
-        role:     "user",
+        name: formData.name,
+        phone: formData.phone,
+        password: formData.password ?? "",
+        email: formData.email || undefined,
+        role: "user",
       });
       if (!data.success) throw new Error(data.message || "Registration failed");
-      // Auto-login after successful registration
-      try {
-        const loginRes = await axios.post(apiUrl("/api/users/login"), {
-          phone:    formData.phone,
-          password: formData.password,
-        });
-        if (loginRes.data.success) {
-          const { user: u, token: t } = loginRes.data.data;
-          setUser(u);
-          setToken(t);
-          saveSession(u, t);
-        }
-      } catch {
-        // auto-login failed silently — user can sign in manually
+      const loginResult = await axios.post(apiUrl("/api/users/login"), {
+        phone: formData.phone,
+        password: formData.password ?? "",
+      });
+      if (loginResult.data.success) {
+        const { user: registeredUser, token: sessionToken } = loginResult.data.data;
+        setUser(registeredUser);
+        setToken(sessionToken);
+        saveSession(registeredUser, sessionToken);
       }
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Registration failed. Please try again.";
-      throw new Error(msg);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(error.response?.data?.message ?? error.message ?? "Registration failed.");
+      }
+      throw error instanceof Error ? error : new Error("Registration failed.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
-  const logout = () => {
+  function logout() {
     setUser(null);
     setToken(null);
     clearSession();
-  };
+  }
 
-  const updateUser = (data: Partial<User>) => {
+  function updateUser(data: Partial<User>) {
     if (!user) return;
-    const updated = { ...user, ...data };
-    setUser(updated);
-    if (token) saveSession(updated, token);
-  };
+    const updatedUser = { ...user, ...data };
+    setUser(updatedUser);
+    if (token) saveSession(updatedUser, token);
+  }
 
   return (
     <AuthContext.Provider
-      value={{ user, token, isAuthenticated: !!user, isLoading, login, register, logout, updateUser }}
+      value={{
+        user,
+        token,
+        isAuthenticated: Boolean(user),
+        isLoading,
+        login,
+        register,
+        logout,
+        updateUser,
+      }}
     >
       {children}
     </AuthContext.Provider>
@@ -143,7 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
+  return context;
 }

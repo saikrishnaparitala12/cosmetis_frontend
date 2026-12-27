@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { isDemoMode } from "@/demo/commerceRepository";
 import {
   ArrowLeft,
   Eye,
@@ -31,11 +32,11 @@ function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (password !== confirm) {
+    if (!isDemoMode && password !== confirm) {
       setError("Passwords do not match");
       return;
     }
-    if (password.length < 6) {
+    if (!isDemoMode && password.length < 6) {
       setError("Password must be at least 6 characters");
       return;
     }
@@ -121,55 +122,59 @@ function RegisterPage() {
             </div>
           </div>
 
-          {/* Password */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#727272]">
-              Password <span className="text-[#F04438]">*</span>
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
-              <input
-                type={showPwd ? "text" : "password"}
-                placeholder="Min. 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#E6E8E7] bg-white py-3 pl-10 pr-10 text-sm outline-none focus:border-[#00AFEF] focus:ring-2 focus:ring-[#00AFEF]/20 transition-all"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPwd((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C4C4C4] hover:text-[#727272]"
-              >
-                {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
+          {!isDemoMode && (
+            <>
+              {/* Password */}
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#727272]">
+                  Password <span className="text-[#F04438]">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
+                  <input
+                    type={showPwd ? "text" : "password"}
+                    placeholder="Min. 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl border border-[#E6E8E7] bg-white py-3 pl-10 pr-10 text-sm outline-none focus:border-[#00AFEF] focus:ring-2 focus:ring-[#00AFEF]/20 transition-all"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C4C4C4] hover:text-[#727272]"
+                  >
+                    {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
 
-          {/* Confirm Password */}
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#727272]">
-              Confirm Password <span className="text-[#F04438]">*</span>
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
-              <input
-                type={showPwd ? "text" : "password"}
-                placeholder="Re-enter your password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className={`w-full rounded-xl border bg-white py-3 pl-10 pr-4 text-sm outline-none focus:ring-2 transition-all ${
-                  confirm && confirm !== password
-                    ? "border-[#F04438] focus:border-[#F04438] focus:ring-[#F04438]/20"
-                    : "border-[#E6E8E7] focus:border-[#00AFEF] focus:ring-[#00AFEF]/20"
-                }`}
-                required
-              />
-            </div>
-            {confirm && confirm !== password && (
-              <p className="mt-1 text-[11px] text-[#F04438]">Passwords do not match</p>
-            )}
-          </div>
+              {/* Confirm Password */}
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#727272]">
+                  Confirm Password <span className="text-[#F04438]">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C4C4C4]" />
+                  <input
+                    type={showPwd ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    className={`w-full rounded-xl border bg-white py-3 pl-10 pr-4 text-sm outline-none focus:ring-2 transition-all ${
+                      confirm && confirm !== password
+                        ? "border-[#F04438] focus:border-[#F04438] focus:ring-[#F04438]/20"
+                        : "border-[#E6E8E7] focus:border-[#00AFEF] focus:ring-[#00AFEF]/20"
+                    }`}
+                    required
+                  />
+                </div>
+                {confirm && confirm !== password && (
+                  <p className="mt-1 text-[11px] text-[#F04438]">Passwords do not match</p>
+                )}
+              </div>
+            </>
+          )}
 
           {error && (
             <div className="flex items-start gap-2.5 rounded-xl border border-[#F04438]/30 bg-[#FFF5F5] px-3.5 py-3">
@@ -180,12 +185,26 @@ function RegisterPage() {
 
           <button
             type="submit"
-            disabled={isLoading || phone.length < 10 || password.length < 6 || password !== confirm}
+            disabled={
+              isLoading ||
+              phone.length < 10 ||
+              (!isDemoMode && (password.length < 6 || password !== confirm))
+            }
             className="w-full rounded-xl bg-[#00AFEF] py-3.5 text-sm font-extrabold text-white hover:bg-[#0099d4] transition-colors disabled:opacity-60"
           >
-            {isLoading ? "Creating account…" : "Create Account"}
+            {isLoading
+              ? "Creating account…"
+              : isDemoMode
+                ? "Create Demo Account"
+                : "Create Account"}
           </button>
         </form>
+
+        {isDemoMode && (
+          <p className="mt-3 text-center text-[10px] text-[#727272]">
+            Demo account only. No password or OTP is requested or stored.
+          </p>
+        )}
 
         <p className="text-center text-xs text-[#727272]">
           Already have an account?{" "}

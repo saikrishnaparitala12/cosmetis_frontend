@@ -1,17 +1,17 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Heart, Home, LayoutGrid, Search, ShoppingBag } from "lucide-react";
+import { Home, LayoutGrid, ShoppingBag, Tag, User } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { count, wishlist, openCartDrawer } = useCart();
+  const { count, openCartDrawer } = useCart();
   if (pathname.startsWith("/admin")) return null;
 
   const tabs = [
     { to: "/", label: "Home", Icon: Home },
-    { to: "/categories", label: "Categories", Icon: LayoutGrid },
-    { to: "/search", label: "Search", Icon: Search },
-    { to: "/wishlist", label: "Wishlist", Icon: Heart },
+    { to: "/categories", label: "Category", Icon: LayoutGrid },
+    { to: "/offers", label: "B1G1", Icon: Tag },
+    { to: "/account", label: "Profile", Icon: User },
     { to: "/cart", label: "Bag", Icon: ShoppingBag },
   ];
 
@@ -23,7 +23,7 @@ export function MobileTabBar() {
       <ul className="flex h-14 items-stretch">
         {tabs.map(({ to, label, Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
-          const badgeCount = to === "/cart" ? count : to === "/wishlist" ? wishlist.length : 0;
+          const badgeCount = to === "/cart" ? count : 0;
           const content = (
             <>
               <span className="relative">
@@ -55,14 +55,6 @@ export function MobileTabBar() {
                 >
                   {content}
                 </button>
-              ) : to === "/search" ? (
-                <Link
-                  to="/search"
-                  search={{ q: "" }}
-                  className="flex h-full flex-col items-center justify-center gap-0.5"
-                >
-                  {content}
-                </Link>
               ) : (
                 <Link
                   to={to}

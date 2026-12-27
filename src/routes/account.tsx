@@ -3,16 +3,11 @@ import {
   User,
   Package,
   MapPin,
-  CreditCard,
-  HelpCircle,
-  LogOut,
   ChevronRight,
   Phone,
   Mail,
   Gift,
-  Bell,
   Star,
-  Settings,
   ArrowLeft,
   Plus,
   Trash2,
@@ -22,18 +17,14 @@ import {
   XCircle,
   Heart,
   ShoppingBag,
+  MessageCircle,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  ordersApi,
-  addressesApi,
-  reviewsApi,
-  productsApi,
-  type Order,
-  type CreateAddressPayload,
-} from "@/lib/api";
+import { commerceRepository } from "@/demo/commerceRepository";
+import { DEMO_COUPONS } from "@/demo/siteConfig";
+import type { Order, CreateAddressPayload } from "@/lib/api";
 import { useCart } from "@/contexts/CartContext";
 
 export const Route = createFileRoute("/account")({
@@ -56,72 +47,39 @@ type Panel =
 const menuItems: {
   icon: typeof Package;
   label: string;
-  desc: string;
   color: string;
-  panel: Panel;
+  panel?: Panel;
+  href?: string;
 }[] = [
   {
     icon: Package,
-    label: "My Orders",
-    desc: "Track, return or buy again",
+    label: "Your Orders",
     color: "#00AFEF",
     panel: "orders",
   },
   {
-    icon: Heart,
-    label: "My Wishlist",
-    desc: "Products you love",
-    color: "#F04438",
-    panel: "wishlist",
-  },
-  {
-    icon: MapPin,
-    label: "Saved Addresses",
-    desc: "Manage delivery addresses",
-    color: "#59A30E",
-    panel: "addresses",
-  },
-  {
-    icon: CreditCard,
-    label: "Payment Methods",
-    desc: "Cards, UPI & more",
-    color: "#F04438",
-    panel: "payment",
-  },
-  {
     icon: Gift,
-    label: "Rewards & Coupons",
-    desc: "View your offers & cashback",
+    label: "Referrals",
     color: "#F5A623",
-    panel: "rewards",
+    href: "/refer-and-earn",
   },
   {
-    icon: Bell,
-    label: "Notifications",
-    desc: "Manage your alerts",
-    color: "#9B59B6",
-    panel: "notifications",
-  },
-  {
-    icon: Star,
-    label: "My Reviews",
-    desc: "Write reviews for your orders",
-    color: "#E67E22",
-    panel: "reviews",
-  },
-  {
-    icon: Settings,
-    label: "Account Settings",
-    desc: "Privacy & preferences",
-    color: "#727272",
-    panel: "settings",
-  },
-  {
-    icon: HelpCircle,
-    label: "Help & Support",
-    desc: "FAQs, chat & call",
+    icon: Phone,
+    label: "Contact Us",
     color: "#00AFEF",
-    panel: "help",
+    href: "/contact",
+  },
+  {
+    icon: MessageCircle,
+    label: "Chat with us",
+    color: "#59A30E",
+    href: "/help",
+  },
+  {
+    icon: Truck,
+    label: "Track Orders",
+    color: "#9B59B6",
+    href: "/track-order",
   },
 ];
 
@@ -137,7 +95,7 @@ const statusConfig: Record<Order["status"], { label: string; color: string; icon
 function OrdersPanel({ token }: { token: string }) {
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["orders", "my"],
-    queryFn: () => ordersApi.getMyOrders(token),
+    queryFn: () => commerceRepository.getOrders(token),
   });
 
   if (isLoading) return <PanelSkeleton />;
@@ -214,23 +172,28 @@ function AddressesPanel({ token }: { token: string }) {
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<CreateAddressPayload>(emptyAddress);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { data: addresses = [], isLoading } = useQuery({
     queryKey: ["addresses"],
-    queryFn: () => addressesApi.getAll(token),
+    queryFn: () => commerceRepository.getAddresses(token),
   });
 
-  const addMutation = useMutation({
-    mutationFn: (payload: CreateAddressPayload) => addressesApi.create(payload, token),
+  const saveMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string | null; payload: CreateAddressPayload }) =>
+      id
+        ? commerceRepository.updateAddress(id, payload, token)
+        : commerceRepository.saveAddress(payload, token),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["addresses"] });
       setShowForm(false);
       setForm(emptyAddress);
+      setEditingId(null);
     },
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => addressesApi.delete(id, token),
+    mutationFn: (id: string) => commerceRepository.removeAddress(id, token),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
   });
 
@@ -259,12 +222,35 @@ function AddressesPanel({ token }: { token: string }) {
               </p>
               <p className="text-xs text-[#727272] mt-0.5">{addr.phone}</p>
             </div>
-            <button
-              onClick={() => deleteMutation.mutate(addr.id)}
-              className="shrink-0 rounded-full p-1.5 hover:bg-[#FFF0F0] transition-colors"
-            >
-              <Trash2 className="h-4 w-4 text-[#F04438]" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(addr.id);
+                  setForm({
+                    name: addr.name,
+                    phone: addr.phone,
+                    line1: addr.line1,
+                    line2: addr.line2 ?? "",
+                    city: addr.city,
+                    state: addr.state,
+                    pincode: addr.pincode,
+                    is_default: Boolean(addr.is_default),
+                  });
+                  setShowForm(true);
+                }}
+                className="rounded px-2 py-1 text-[10px] font-bold text-[#008BC3] hover:bg-[#F0FAFD]"
+              >
+                Edit
+              </button>
+              <button
+                aria-label={`Delete address for ${addr.name}`}
+                onClick={() => deleteMutation.mutate(addr.id)}
+                className="rounded-full p-1.5 hover:bg-[#FFF0F0] transition-colors"
+              >
+                <Trash2 className="h-4 w-4 text-[#F04438]" />
+              </button>
+            </div>
           </div>
         </div>
       ))}
@@ -278,7 +264,9 @@ function AddressesPanel({ token }: { token: string }) {
         </button>
       ) : (
         <div className="rounded-xl border border-[#E6E8E7] bg-white p-4">
-          <p className="text-sm font-bold text-[#1D1D1D] mb-3">New Address</p>
+          <p className="text-sm font-bold text-[#1D1D1D] mb-3">
+            {editingId ? "Edit Address" : "New Address"}
+          </p>
           <div className="grid grid-cols-2 gap-2">
             {(["name", "phone", "line1", "line2", "city", "state", "pincode"] as const).map(
               (field) => (
@@ -294,16 +282,17 @@ function AddressesPanel({ token }: { token: string }) {
           </div>
           <div className="flex gap-2 mt-3">
             <button
-              onClick={() => addMutation.mutate(form)}
-              disabled={addMutation.isPending}
+              onClick={() => saveMutation.mutate({ id: editingId, payload: form })}
+              disabled={saveMutation.isPending}
               className="flex-1 rounded-full bg-[#00AFEF] py-2 text-sm font-bold text-white disabled:opacity-60"
             >
-              {addMutation.isPending ? "Saving…" : "Save Address"}
+              {saveMutation.isPending ? "Saving…" : editingId ? "Save Changes" : "Save Address"}
             </button>
             <button
               onClick={() => {
                 setShowForm(false);
                 setForm(emptyAddress);
+                setEditingId(null);
               }}
               className="flex-1 rounded-full border border-[#E6E8E7] py-2 text-sm font-bold text-[#727272]"
             >
@@ -371,7 +360,7 @@ function WishlistPanel() {
   const { wishlist, toggleWish, add } = useCart();
   const { data: allProducts = [], isLoading } = useQuery({
     queryKey: ["products", "all"],
-    queryFn: () => productsApi.getAll(),
+    queryFn: () => commerceRepository.getProducts(),
     enabled: wishlist.length > 0,
   });
 
@@ -455,7 +444,7 @@ function ReviewsPanel({ token }: { token: string }) {
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["orders", "my"],
-    queryFn: () => ordersApi.getMyOrders(token),
+    queryFn: () => commerceRepository.getOrders(token),
   });
 
   const reviewMutation = useMutation({
@@ -469,7 +458,7 @@ function ReviewsPanel({ token }: { token: string }) {
       rating: number;
       title: string;
       body: string;
-    }) => reviewsApi.create({ product_id: productId, rating, title, body }, token),
+    }) => commerceRepository.createReview({ product_id: productId, rating, title, body }, token),
     onSuccess: (_, vars) => {
       setSubmitted((prev) => new Set([...prev, vars.productId]));
       qc.invalidateQueries({ queryKey: ["reviews"] });
@@ -586,6 +575,115 @@ function ComingSoonPanel({ label }: { label: string }) {
   );
 }
 
+function UtilityPanel({ panel, label }: { panel: Panel; label: string }) {
+  const [orderUpdates, setOrderUpdates] = useState(true);
+  const [offersUpdates, setOffersUpdates] = useState(false);
+  if (panel === "rewards")
+    return (
+      <div className="space-y-3">
+        <p className="text-xs text-[#666]">
+          Sample coupon codes for this demo. They are validated locally and do not represent live
+          promotions.
+        </p>
+        {DEMO_COUPONS.map((coupon) => (
+          <div
+            key={coupon.id}
+            className="flex flex-wrap items-center justify-between gap-3 border border-dashed border-[#D8D8D8] bg-white p-4"
+          >
+            <div>
+              <p className="text-sm font-bold text-[#1D1D1D]">{coupon.code}</p>
+              <p className="mt-1 text-xs text-[#666]">{coupon.description}</p>
+            </div>
+            <Link to="/offers" className="text-xs font-bold text-[#008BC3]">
+              See offers
+            </Link>
+          </div>
+        ))}
+      </div>
+    );
+  if (panel === "payment")
+    return (
+      <div className="border border-[#E6E8E7] bg-white p-5">
+        <p className="text-sm font-bold text-[#1D1D1D]">Demo payment choices</p>
+        <p className="mt-2 text-xs leading-relaxed text-[#666]">
+          UPI, card, wallet and Cash on Delivery are visual selections only. No payment credentials
+          are requested or stored.
+        </p>
+        <Link to="/checkout" className="mt-4 inline-block text-xs font-bold text-[#008BC3]">
+          Open demo checkout →
+        </Link>
+      </div>
+    );
+  if (panel === "notifications")
+    return (
+      <div className="space-y-2">
+        {[
+          { label: "Demo order updates", value: orderUpdates, setter: setOrderUpdates },
+          { label: "Offer announcements", value: offersUpdates, setter: setOffersUpdates },
+        ].map((item) => (
+          <label
+            key={item.label}
+            className="flex cursor-pointer items-center justify-between border border-[#E6E8E7] bg-white p-4 text-sm font-semibold text-[#333]"
+          >
+            <span>
+              {item.label}
+              <span className="mt-1 block text-[11px] font-normal text-[#777]">
+                Visual preference only. No messages are sent.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              checked={item.value}
+              onChange={(event) => item.setter(event.target.checked)}
+              className="h-4 w-4 accent-[#00AEEF]"
+            />
+          </label>
+        ))}
+      </div>
+    );
+  if (panel === "settings")
+    return (
+      <div className="border border-[#E6E8E7] bg-white p-5">
+        <p className="text-sm font-bold text-[#1D1D1D]">Account preferences</p>
+        <p className="mt-2 text-xs leading-relaxed text-[#666]">
+          Your demo profile is stored locally in this browser. Use the profile panel to update your
+          name or contact details. No real password or payment data is stored.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== "undefined")
+              window.localStorage.removeItem("beauty_boutique_demo_session_v1");
+            window.location.reload();
+          }}
+          className="mt-4 border border-[#E53935] px-4 py-2 text-xs font-bold text-[#D33333]"
+        >
+          Clear demo sign-in
+        </button>
+      </div>
+    );
+  if (panel === "help")
+    return (
+      <div className="grid gap-2 sm:grid-cols-2">
+        {[
+          { label: "FAQs", href: "/faq" },
+          { label: "Contact us", href: "/contact" },
+          { label: "Track order", href: "/track-order" },
+          { label: "Help and support", href: "/help" },
+        ].map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="border border-[#E6E8E7] bg-white p-4 text-sm font-semibold text-[#008BC3] hover:border-[#00AEEF]"
+          >
+            {item.label} →
+          </a>
+        ))}
+      </div>
+    );
+  return <ComingSoonPanel label={label} />;
+}
+
 function EmptyState({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#E6E8E7] bg-white py-14 text-center px-6">
@@ -609,15 +707,8 @@ function PanelSkeleton() {
 function AccountPage() {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout, token } = useAuth();
-  const { wishlist } = useCart();
   const [activePanel, setActivePanel] = useState<Panel>("profile");
   const [mobileShowPanel, setMobileShowPanel] = useState(false);
-
-  const { data: orders = [] } = useQuery({
-    queryKey: ["orders", "my"],
-    queryFn: () => ordersApi.getMyOrders(token!),
-    enabled: isAuthenticated && !!token,
-  });
 
   function handleLogout() {
     logout();
@@ -630,7 +721,7 @@ function AccountPage() {
   }
 
   const activeMeta = menuItems.find((m) => m.panel === activePanel);
-  const panelTitle = activePanel === "profile" ? "Profile Details" : (activeMeta?.label ?? "");
+  const panelTitle = activePanel === "profile" ? "Your Profile" : (activeMeta?.label ?? "");
 
   function renderPanel() {
     if (!isAuthenticated || !user) return null;
@@ -646,7 +737,7 @@ function AccountPage() {
       case "reviews":
         return <ReviewsPanel token={token!} />;
       default:
-        return <ComingSoonPanel label={activeMeta?.label ?? ""} />;
+        return <UtilityPanel panel={activePanel} label={activeMeta?.label ?? ""} />;
     }
   }
 
@@ -670,7 +761,7 @@ function AccountPage() {
                 </>
               ) : (
                 <>
-                  <p className="text-base font-extrabold text-[#1D1D1D]">Hi, Beautiful! 👋</p>
+                  <p className="text-base font-extrabold text-[#1D1D1D]">Hi, Beautiful!</p>
                   <p className="text-xs text-[#727272]">Sign in to see orders & rewards</p>
                 </>
               )}
@@ -705,68 +796,71 @@ function AccountPage() {
       <div className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:grid md:grid-cols-[300px_1fr] md:gap-6">
         {/* Left — menu (hidden on mobile when panel is open) */}
         <div className={`flex flex-col gap-3 ${mobileShowPanel ? "hidden md:flex" : "flex"}`}>
-          {/* Quick stats */}
-          {isAuthenticated && (
-            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white border border-[#E6E8E7] p-3">
-              {[
-                { label: "Orders", value: String(orders.length), panel: "orders" as Panel },
-                { label: "Wishlist", value: String(wishlist.length), panel: "wishlist" as Panel },
-                { label: "Rewards", value: "0", panel: "rewards" as Panel },
-              ].map((s) => (
-                <button
-                  key={s.label}
-                  onClick={() => s.panel && handleMenuClick(s.panel as Panel)}
-                  className="flex flex-col items-center gap-0.5 py-1 rounded-xl hover:bg-[#F5F5F5] transition-colors"
-                >
-                  <span className="text-lg font-extrabold text-[#1D1D1D]">{s.value}</span>
-                  <span className="text-[10px] text-[#727272]">{s.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           {/* Menu items */}
-          <ul className="divide-y divide-[#E6E8E7] rounded-2xl border border-[#E6E8E7] bg-white overflow-hidden">
+          <ul className="overflow-hidden rounded-2xl border border-[#E6E8E7] bg-white divide-y divide-[#E6E8E7]">
             {/* Profile item */}
             {isAuthenticated && (
-              <li
-                onClick={() => handleMenuClick("profile")}
-                className={`flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors ${activePanel === "profile" ? "bg-[#F0FAFF]" : "hover:bg-[#F5F5F5]"}`}
-              >
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-[#E0F5FF]">
-                  <User className="h-4 w-4 text-[#00AFEF]" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#1D1D1D]">My Profile</p>
-                  <p className="text-[11px] text-[#727272] truncate">View & edit your details</p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#C4C4C4] shrink-0" />
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleMenuClick("profile")}
+                  className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors ${activePanel === "profile" ? "bg-[#F0FAFF]" : "hover:bg-[#F5F5F5]"}`}
+                >
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-[#E0F5FF]">
+                    <User className="h-5 w-5 text-[#00AFEF]" />
+                  </div>
+                  <span className="flex-1 text-sm font-semibold text-[#1D1D1D]">Your Profile</span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#C4C4C4]" />
+                </button>
               </li>
             )}
 
-            {menuItems.map(({ icon: Icon, label, desc, color, panel }) => (
-              <li
-                key={label}
-                onClick={() =>
-                  isAuthenticated
-                    ? handleMenuClick(panel)
-                    : navigate({ to: "/sign-in", search: { next: undefined } })
-                }
-                className={`flex items-center gap-3 px-4 py-3.5 cursor-pointer transition-colors ${activePanel === panel && isAuthenticated ? "bg-[#F0FAFF]" : "hover:bg-[#F5F5F5]"}`}
-              >
-                <div
-                  className="grid h-9 w-9 place-items-center rounded-full"
-                  style={{ backgroundColor: `${color}15` }}
-                >
-                  <Icon className="h-4 w-4" style={{ color }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#1D1D1D]">{label}</p>
-                  <p className="text-[11px] text-[#727272] truncate">{desc}</p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#C4C4C4] shrink-0" />
-              </li>
-            ))}
+            {menuItems.map(({ icon: Icon, label, color, panel, href }) => {
+              const rowClass = `flex w-full items-center gap-3 px-4 py-4 text-left transition-colors ${panel && activePanel === panel && isAuthenticated ? "bg-[#F0FAFF]" : "hover:bg-[#F5F5F5]"}`;
+              const rowContent = (
+                <>
+                  <div
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full"
+                    style={{ backgroundColor: `${color}15` }}
+                  >
+                    <Icon className="h-5 w-5" style={{ color }} />
+                  </div>
+                  <span className="flex-1 text-sm font-semibold text-[#1D1D1D]">{label}</span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#C4C4C4]" />
+                </>
+              );
+
+              return (
+                <li key={label}>
+                  {href ? (
+                    <a
+                      href={href}
+                      onClick={(event) => {
+                        if (!isAuthenticated) {
+                          event.preventDefault();
+                          navigate({ to: "/sign-in", search: { next: undefined } });
+                        }
+                      }}
+                      className={rowClass}
+                    >
+                      {rowContent}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        isAuthenticated && panel
+                          ? handleMenuClick(panel)
+                          : navigate({ to: "/sign-in", search: { next: undefined } })
+                      }
+                      className={rowClass}
+                    >
+                      {rowContent}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
 
             {!isAuthenticated && (
               <li
@@ -781,21 +875,6 @@ function AccountPage() {
                   <p className="text-[11px] text-[#727272]">Register for free</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#C4C4C4]" />
-              </li>
-            )}
-
-            {isAuthenticated && (
-              <li
-                onClick={handleLogout}
-                className="flex items-center gap-3 px-4 py-3.5 cursor-pointer hover:bg-[#FFF5F5] transition-colors"
-              >
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-[#FFF0F0]">
-                  <LogOut className="h-4 w-4 text-[#F04438]" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-[#F04438]">Log Out</p>
-                  <p className="text-[11px] text-[#727272]">Sign out of your account</p>
-                </div>
               </li>
             )}
           </ul>

@@ -6,19 +6,30 @@ export interface HomeCategoryTab {
   id: string;
   label: string;
   route: string;
-  group: "sale" | "makeup" | "skin" | "baby" | "hair" | "body" | "new" | "rice" | "fragrance";
+  group:
+    | "sale"
+    | "makeup"
+    | "skin"
+    | "baby"
+    | "hair"
+    | "body"
+    | "new"
+    | "rice"
+    | "fragrance"
+    | "lip-balm"
+    | "lipstick";
 }
 
 export const HOME_CATEGORY_TABS: HomeCategoryTab[] = [
-  { id: "sale", label: "B1G1 Sale", route: "/categories", group: "sale" },
-  { id: "lip-balm", label: "Lip Balm", route: "/category/makeup", group: "makeup" },
+  { id: "sale", label: "B1G1 Sale", route: "/offers", group: "sale" },
+  { id: "lip-balm", label: "Lip Balm", route: "/category/lip-balm", group: "lip-balm" },
   { id: "face", label: "Face", route: "/category/skin", group: "skin" },
   { id: "baby", label: "Baby", route: "/category/mom-baby", group: "baby" },
   { id: "hair", label: "Hair", route: "/category/hair", group: "hair" },
   { id: "body", label: "Body", route: "/category/bath-body", group: "body" },
-  { id: "lipstick", label: "Lipstick", route: "/category/makeup", group: "makeup" },
-  { id: "new-launch", label: "New Launch", route: "/categories", group: "new" },
-  { id: "rice", label: "Rice", route: "/category/skin", group: "rice" },
+  { id: "lipstick", label: "Lipstick", route: "/category/lipstick", group: "lipstick" },
+  { id: "new-launch", label: "New Launch", route: "/all-products", group: "new" },
+  { id: "rice", label: "Rice", route: "/search?q=rice", group: "rice" },
   { id: "perfume", label: "Perfume", route: "/category/fragrance", group: "fragrance" },
 ];
 
@@ -56,8 +67,35 @@ export const HOME_NAV_CATEGORIES = [
     children: ["Baby Shampoo", "Baby Body Lotion", "Baby Wash", "Baby Oil"],
   },
   { id: "body", label: "Body", route: "/category/bath-body", children: [] },
-  { id: "all", label: "All Products", route: "/categories", children: [] },
+  { id: "all", label: "All Products", route: "/all-products", children: [] },
+  { id: "blog", label: "Blog", route: "/blog", children: [] },
+  { id: "goodness", label: "Plant Goodness", route: "/plant-goodness", children: [] },
+  { id: "stores", label: "Store Locator", route: "/store-locator", children: [] },
 ] as const;
+
+export const HOME_SUBCATEGORY_ROUTES: Record<string, string> = {
+  "Face Wash": "/category/face-wash",
+  Sunscreen: "/category/sunscreen",
+  "Face Serum": "/category/face-serum",
+  "Face Cream": "/category/face-cream",
+  Moisturizer: "/category/face-moisturizer",
+  "Face Mask": "/category/face-mask",
+  "Face Scrub": "/category/face-scrub",
+  Shampoo: "/category/shampoo",
+  "Hair Oil": "/category/hair-oil",
+  Conditioner: "/category/conditioner",
+  "Hair Serum": "/category/hair-serum",
+  "Hair Mask": "/category/hair-mask",
+  Lipsticks: "/category/lipstick",
+  Kajal: "/category/kajal",
+  Foundation: "/category/foundation",
+  Compact: "/category/compact",
+  "Lip Balm": "/category/lip-balm",
+  "Baby Shampoo": "/category/baby-shampoo",
+  "Baby Body Lotion": "/category/baby-lotion",
+  "Baby Wash": "/category/baby-wash",
+  "Baby Oil": "/category/baby-oil",
+};
 
 export const HOME_ANNOUNCEMENTS = [
   "Beauty Boutique · Find your everyday favourites",
@@ -149,13 +187,23 @@ export function productsForHomeCategory(
     body: ["bath-body", "fragrance"],
     rice: ["skin"],
     fragrance: ["fragrance"],
+    "lip-balm": ["makeup"],
+    lipstick: ["makeup"],
   };
 
   if (group === "sale") {
     return products.filter((product) => (product.sale_price ?? 0) < (product.price ?? 0));
   }
   if (group === "new") {
-    return products.filter((product) => product.featured);
+    return products.filter((product) => product.is_new || product.tag === "New");
+  }
+  if (group === "lip-balm" || group === "lipstick") {
+    return products.filter((product) => product.subcategory_slug === group);
+  }
+  if (group === "rice") {
+    return products.filter((product) =>
+      product.ingredients?.some((ingredient) => ingredient.toLowerCase().includes("rice")),
+    );
   }
   const categories = categoryMatches[group];
   return products.filter((product) => categories.includes((product.category ?? "").toLowerCase()));

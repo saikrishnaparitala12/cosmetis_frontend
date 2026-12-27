@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 function SketchSvg({
   color,
   children,
-  size = 28,
+  size = 32,
 }: {
   color: string;
   children: ReactNode;
@@ -29,19 +29,25 @@ function SketchSvg({
 function Face({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
-      <circle cx="14" cy="14" r="10" stroke={color} strokeWidth="1.6" />
-      <circle cx="10.5" cy="12.5" r="1.2" fill={color} />
-      <circle cx="17.5" cy="12.5" r="1.2" fill={color} />
       <path
-        d="M10.5 17.5 Q14 20.5 17.5 17.5"
+        d="M7.5 12.5 C7 7.2 10 4.2 14 4.2 C18.5 4.2 21 7.4 20.5 12.5 L19.5 18 C18.2 21 16.4 23 14 23 C11.6 23 9.8 21 8.5 18 Z"
         stroke={color}
-        strokeWidth="1.4"
-        strokeLinecap="round"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
       />
       <path
-        d="M9 10.5 Q11 8.5 14 8.5 Q17 8.5 19 10.5"
+        d="M7.7 11 C8.5 8.6 9.3 7.8 10.4 7.2 C11.1 9.1 12.2 9.8 13.4 9.9 C15.6 10 17.2 8.7 18.3 7.3 C19.3 8.1 20 9.2 20.4 11 M7.8 13 C6.5 11.5 5.2 12.4 5.7 14.2 C6 15.3 6.8 15.7 8 15.4 M20.2 13 C21.5 11.5 22.8 12.4 22.3 14.2 C22 15.3 21.2 15.7 20 15.4"
         stroke={color}
-        strokeWidth="1.2"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="11" cy="13.5" r="0.9" fill={color} />
+      <circle cx="17" cy="13.5" r="0.9" fill={color} />
+      <path
+        d="M11.2 17.5 Q14 19.6 16.8 17.5"
+        stroke={color}
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
     </SketchSvg>
@@ -52,25 +58,16 @@ function Hair({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
       <path
-        d="M8 22 Q7 14 10 10 Q12 7 14 7 Q16 7 18 10 Q21 14 20 22"
+        d="M11 3.5 C8.7 7.1 9.5 10.5 7.4 14 C5.6 17 5.1 20.7 6.1 24.5 M15.5 3 C12.8 6.2 14.1 9.7 12.2 13.1 C10.1 16.7 10.4 20.9 11.8 24.8 M19.1 4 C17.4 7.4 18.7 10.8 18 13.9 C17.3 17.1 20 20.2 20.2 23.5"
         stroke={color}
-        strokeWidth="1.6"
+        strokeWidth="1.55"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
-        d="M10 10 Q11 13 14 13 Q17 13 18 10"
+        d="M9.1 8.2 C10.1 9.3 10.2 10.4 9.7 11.7 M16.8 17.7 C16.2 19 16.4 20.1 17.2 21.1"
         stroke={color}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <path d="M11 16 Q14 18 17 16" stroke={color} strokeWidth="1.2" strokeLinecap="round" />
-      <line
-        x1="14"
-        y1="13"
-        x2="14"
-        y2="22"
-        stroke={color}
-        strokeWidth="1.4"
+        strokeWidth="1.15"
         strokeLinecap="round"
       />
     </SketchSvg>
@@ -80,31 +77,39 @@ function Hair({ color }: { color: string }) {
 function Body({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
-      <circle cx="14" cy="7" r="3" stroke={color} strokeWidth="1.5" />
       <path
-        d="M9 12 Q9 10 14 10 Q19 10 19 12 L18 20 H10 Z"
+        d="M10 8 C10 5.6 11.7 4 14 4 C16.3 4 18 5.6 18 8 C18 10.3 16.3 12 14 12 C11.7 12 10 10.3 10 8Z"
+        stroke={color}
+        strokeWidth="1.5"
+      />
+      <path
+        d="M8 15 C9.2 13.2 11 12.5 14 12.5 C17 12.5 18.8 13.2 20 15 L21 22 C18.8 24 16.5 25 14 25 C11.5 25 9.2 24 7 22 Z"
         stroke={color}
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <line x1="10" y1="20" x2="9" y2="26" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       <line
-        x1="18"
-        y1="20"
-        x2="19"
-        y2="26"
+        x1="8.5"
+        y1="15"
+        x2="4.8"
+        y2="20"
         stroke={color}
         strokeWidth="1.5"
         strokeLinecap="round"
       />
-      <line x1="9" y1="12" x2="6" y2="17" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
       <line
-        x1="19"
-        y1="12"
-        x2="22"
-        y2="17"
+        x1="19.5"
+        y1="15"
+        x2="23.2"
+        y2="20"
         stroke={color}
         strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10 17.5 Q14 19.5 18 17.5 M11 21 H17"
+        stroke={color}
+        strokeWidth="1.2"
         strokeLinecap="round"
       />
     </SketchSvg>
@@ -114,13 +119,33 @@ function Body({ color }: { color: string }) {
 function Baby({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
-      <circle cx="14" cy="13" r="7" stroke={color} strokeWidth="1.5" />
-      <circle cx="11" cy="12" r="1" fill={color} />
-      <circle cx="17" cy="12" r="1" fill={color} />
-      <path d="M11 16 Q14 18.5 17 16" stroke={color} strokeWidth="1.3" strokeLinecap="round" />
-      <path d="M9 8 Q14 4 19 8" stroke={color} strokeWidth="1.3" strokeLinecap="round" />
-      <circle cx="9" cy="8" r="1.2" fill={color} />
-      <circle cx="19" cy="8" r="1.2" fill={color} />
+      <path
+        d="M8 12 C7.2 7.4 9.6 4.5 14 4.5 C18.4 4.5 20.8 7.4 20 12 L19 15.5 C17.8 18 16.1 19 14 19 C11.9 19 10.2 18 9 15.5 Z"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11 10.5 C11.8 9.6 12.5 9.5 13 10.5 M15 10.5 C15.8 9.6 16.5 9.5 17 10.5"
+        stroke={color}
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
+      <circle cx="11.8" cy="12.5" r="0.7" fill={color} />
+      <circle cx="16.2" cy="12.5" r="0.7" fill={color} />
+      <path
+        d="M12 15 Q14 16.5 16 15 M12 4.7 C12.4 2.8 15.6 2.8 16 4.7"
+        stroke={color}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.5 18 C6.7 19 6 21 6.5 23.5 L8 25 H20 L21.5 23.5 C22 21 21.3 19 19.5 18 C17.6 19.2 10.4 19.2 8.5 18Z M10 21.5 L9 24 M18 21.5 L19 24"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </SketchSvg>
   );
 }
@@ -182,19 +207,19 @@ function LipBalm({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
       <path
-        d="M7 5 H12 V23 H7 Z M8 5 V3 H11 V5"
+        d="M7 8 H12 V24 H7 Z M8 8 V4 H11 V8 M8 4 H11"
         stroke={color}
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
       <path
-        d="M17 10 H22 V23 H17 Z M18 10 V7 Q19.5 5 21 7 V10"
+        d="M16 11 H21 V24 H16 Z M17 11 V7 C17 5.4 20 5.4 20 7 V11"
         stroke={color}
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
       <path
-        d="M8.5 14 H10.5 M18.5 16 H20.5"
+        d="M7 13 H12 M16 16 H21 M8.5 18 H10.5 M17.5 20 H19.5"
         stroke={color}
         strokeWidth="1.2"
         strokeLinecap="round"
@@ -223,15 +248,15 @@ function NewLaunch({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
       <path
-        d="M5 12 L14 7 L23 12 L14 17 Z M5 12 V21 L14 26 L23 21 V12 M14 17 V26"
+        d="M5 13 L14 17 L23 13 V22 L14 26 L5 22 Z M14 17 V26 M5 13 L10 9 L14 13 L18 9 L23 13 M10 9 V5 H18 V9"
         stroke={color}
-        strokeWidth="1.35"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <path
-        d="M21 4 V8 M19 6 H23 M7 4 L8 6 M6 5 L9 6"
+        d="M23 4 V8 M21 6 H25 M4 7 V9 M3 8 H5"
         stroke={color}
-        strokeWidth="1.3"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
     </SketchSvg>
@@ -241,11 +266,21 @@ function NewLaunch({ color }: { color: string }) {
 function Fragrance({ color }: { color: string }) {
   return (
     <SketchSvg color={color}>
-      <rect x="9" y="14" width="10" height="12" rx="3" stroke={color} strokeWidth="1.5" />
-      <rect x="11" y="10" width="6" height="5" rx="1.5" stroke={color} strokeWidth="1.3" />
-      <rect x="12.5" y="7" width="3" height="4" rx="1" stroke={color} strokeWidth="1.2" />
       <path
-        d="M8 8 Q9 6 10 8 M18 6 Q19 4 20 6 M5 13 Q6 11 7 13"
+        d="M8 14 C8 12.9 8.9 12 10 12 H18 C19.1 12 20 12.9 20 14 V23 C20 24.1 19.1 25 18 25 H10 C8.9 25 8 24.1 8 23 Z M11 12 V9 H17 V12 M12 9 V6 H16 V9 M16 6 H20 V4"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10.5 16 H17.5 M10.5 19 H17.5"
+        stroke={color}
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22 5 H24 M22 8 H25 M20 2 H22"
         stroke={color}
         strokeWidth="1.2"
         strokeLinecap="round"
@@ -367,29 +402,43 @@ export function CategorySketchIcon({
   slug,
   name,
   color = "#1D1D1D",
+  size = 28,
 }: {
   slug: string;
   name: string;
   color?: string;
+  size?: number;
 }) {
   const value = `${slug} ${name}`.toLowerCase();
-  if (value.includes("lip balm")) return <LipBalm color={color} />;
-  if (value.includes("new launch")) return <NewLaunch color={color} />;
-  if (value.includes("rice")) return <Rice color={color} />;
-  if (value.includes("lipstick")) return <Lipstick color={color} />;
-  if (value.includes("face") || value.includes("skin")) return <Face color={color} />;
-  if (value.includes("hair")) return <Hair color={color} />;
-  if (value.includes("body") || value.includes("bath")) return <Body color={color} />;
-  if (value.includes("baby") || value.includes("mom")) return <Baby color={color} />;
-  if (value.includes("makeup") || value.includes("lipstick") || value.includes("lip"))
-    return <Makeup color={color} />;
-  if (value.includes("fragrance") || value.includes("perfume")) return <Fragrance color={color} />;
-  if (value.includes("men")) return <Men color={color} />;
-  if (value.includes("monsoon") || value.includes("rain")) return <Monsoon color={color} />;
-  if (value.includes("sale") || value.includes("offer")) return <Sale color={color} />;
-  if (value.includes("serum") || value.includes("cream") || value.includes("lotion"))
-    return <Skincare color={color} />;
-  return <Default color={color} />;
+  let icon: ReactNode;
+  if (value.includes("lip balm")) icon = <LipBalm color={color} />;
+  else if (value.includes("new launch")) icon = <NewLaunch color={color} />;
+  else if (value.includes("rice")) icon = <Rice color={color} />;
+  else if (value.includes("lipstick")) icon = <Lipstick color={color} />;
+  else if (value.includes("face") || value.includes("skin")) icon = <Face color={color} />;
+  else if (value.includes("hair")) icon = <Hair color={color} />;
+  else if (value.includes("body") || value.includes("bath")) icon = <Body color={color} />;
+  else if (value.includes("baby") || value.includes("mom")) icon = <Baby color={color} />;
+  else if (value.includes("makeup") || value.includes("lipstick") || value.includes("lip"))
+    icon = <Makeup color={color} />;
+  else if (value.includes("fragrance") || value.includes("perfume"))
+    icon = <Fragrance color={color} />;
+  else if (value.includes("men")) icon = <Men color={color} />;
+  else if (value.includes("monsoon") || value.includes("rain")) icon = <Monsoon color={color} />;
+  else if (value.includes("sale") || value.includes("offer")) icon = <Sale color={color} />;
+  else if (value.includes("serum") || value.includes("cream") || value.includes("lotion"))
+    icon = <Skincare color={color} />;
+  else icon = <Default color={color} />;
+
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex shrink-0 [&>svg]:h-full [&>svg]:w-full"
+      style={{ width: size, height: size }}
+    >
+      {icon}
+    </span>
+  );
 }
 
 export type GoodnessIconKind =

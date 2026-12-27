@@ -5,6 +5,7 @@ export interface Banner {
   title: string;
   subtitle?: string;
   image: string;
+  mobile_image?: string;
   cta?: string;
   href?: string;
   bg?: string;

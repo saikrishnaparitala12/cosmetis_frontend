@@ -7,6 +7,20 @@
 @theme inline {
   --font-sans: "Open Sans", sans-serif;
   --font-heading: "Poppins", sans-serif;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.15;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -50,7 +64,29 @@
 }
 
 :root {
+  font-size: 18px;
   --radius: 0.75rem;
+  --font-body: "Open Sans", sans-serif;
+  --font-heading: "Poppins", "Open Sans", sans-serif;
+  --color-primary: #00aeef;
+  --color-primary-hover: #008bc3;
+  --color-secondary: #f6f7f7;
+  --color-promotion: #ffc300;
+  --color-discount: #e53935;
+  --color-success: #28733a;
+  --color-danger: #e53935;
+  --color-text: #1d1d1d;
+  --color-text-muted: #727272;
+  --color-border: #e5e5e5;
+  --color-surface: #ffffff;
+  --color-background: #ffffff;
+  --color-rating: #f5a623;
+  --announcement-height: 28px;
+  --header-height: 60px;
+  --navigation-height: 44px;
+  --container-max-width: 1190px;
+  --card-border-radius: 6px;
+  --button-border-radius: 4px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.18 0.02 20);
   --card: oklch(1 0 0);
@@ -91,6 +127,17 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+@layer utilities {
+  [class~="text-[9px]"],
+  [class~="text-[10px]"],
+  [class~="text-[11px]"],
+  [class~="sm:text-[10px]"],
+  [class~="sm:text-[11px]"] {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
 }
 
 .dark {
@@ -136,7 +183,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Open Sans", sans-serif;
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

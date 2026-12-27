@@ -1,10 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ChevronRight, Minus, Plus, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
+import { DEMO_SITE_CONFIG } from "@/demo/siteConfig";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 export function CartDrawer() {
-  const { items, count, subtotal, setQty, remove, cartDrawerOpen, closeCartDrawer } = useCart();
+  const { items, count, subtotal, mrpTotal, setQty, remove, cartDrawerOpen, closeCartDrawer } =
+    useCart();
+  const freeShipping = subtotal >= DEMO_SITE_CONFIG.freeShippingThreshold;
+  const savings = mrpTotal - subtotal;
 
   return (
     <Dialog
@@ -27,8 +31,8 @@ export function CartDrawer() {
         {items.length ? (
           <>
             <ul className="flex-1 divide-y divide-[#EEF0EC] px-5">
-              {items.map(({ product, qty }) => (
-                <li key={product.id} className="flex gap-3 py-4">
+              {items.map(({ product, qty, variant }) => (
+                <li key={`${product.id}-${variant?.id ?? "default"}`} className="flex gap-3 py-4">
                   <Link
                     to="/product/$id"
                     params={{ id: product.id }}
@@ -52,15 +56,17 @@ export function CartDrawer() {
                     >
                       {product.name}
                     </Link>
-                    {product.size && (
-                      <span className="mt-0.5 text-[10px] text-[#72796F]">{product.size}</span>
+                    {(variant?.label ?? product.size) && (
+                      <span className="mt-0.5 text-[10px] text-[#72796F]">
+                        {variant?.label ?? product.size}
+                      </span>
                     )}
                     <div className="mt-auto flex items-end justify-between gap-2 pt-2">
                       <div className="flex h-8 items-center overflow-hidden rounded-lg border border-[#E3E9E0]">
                         <button
                           type="button"
                           aria-label={`Decrease ${product.name} quantity`}
-                          onClick={() => setQty(product.id, qty - 1)}
+                          onClick={() => setQty(product.id, qty - 1, variant?.id)}
                           className="grid h-8 w-8 place-items-center text-[#5F6A5D] hover:bg-[#F2F7EF]"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -74,7 +80,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           aria-label={`Increase ${product.name} quantity`}
-                          onClick={() => setQty(product.id, qty + 1)}
+                          onClick={() => setQty(product.id, qty + 1, variant?.id)}
                           className="grid h-8 w-8 place-items-center text-[#5F6A5D] hover:bg-[#F2F7EF]"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -82,12 +88,17 @@ export function CartDrawer() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-[#303830]">
-                          ₹{(product.sale_price ?? product.price ?? 0) * qty}
+                          ₹
+                          {(variant?.sale_price ??
+                            product.sale_price ??
+                            variant?.price ??
+                            product.price ??
+                            0) * qty}
                         </span>
                         <button
                           type="button"
                           aria-label={`Remove ${product.name}`}
-                          onClick={() => remove(product.id)}
+                          onClick={() => remove(product.id, variant?.id)}
                           className="grid h-8 w-8 place-items-center rounded-lg text-[#8A5A55] hover:bg-[#FFF3F1]"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -99,10 +110,42 @@ export function CartDrawer() {
               ))}
             </ul>
             <div className="sticky bottom-0 border-t border-[#E8ECE6] bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4">
+              {!freeShipping && (
+                <div className="mb-3">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-[10px] text-[#555]">
+                    <Truck className="h-3.5 w-3.5 text-[#00AEEF]" />
+                    Add ₹{DEMO_SITE_CONFIG.freeShippingThreshold - subtotal} more for free demo
+                    delivery
+                  </p>
+                  <div className="h-1.5 overflow-hidden bg-[#EEEEEE]">
+                    <div
+                      className="h-full bg-[#00AEEF] transition-all"
+                      style={{
+                        width: `${Math.min(100, (subtotal / DEMO_SITE_CONFIG.freeShippingThreshold) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+              {savings > 0 && (
+                <div className="mb-2 flex items-center justify-between text-[11px] text-[#28733A]">
+                  <span>Product savings</span>
+                  <span>−₹{savings}</span>
+                </div>
+              )}
               <div className="mb-3 flex items-center justify-between text-sm">
                 <span className="text-[#667064]">Subtotal</span>
                 <strong className="text-[#263326]">₹{subtotal}</strong>
               </div>
+              <Link
+                to="/cart"
+                onClick={closeCartDrawer}
+                className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#008BC3]"
+              >
+                <Tag className="h-3.5 w-3.5" />
+                Apply a demo coupon in your bag
+                <ChevronRight className="ml-auto h-3.5 w-3.5" />
+              </Link>
               <p className="mb-3 text-[10px] leading-relaxed text-[#737373]">
                 Shipping and any applicable discounts are shown in your bag and at checkout.
               </p>

@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, Tag, Truck, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
-import { useAuth } from "@/contexts/AuthContext";
-import { couponsApi, getApiErrorMessage } from "@/lib/api";
+import { commerceRepository } from "@/demo/commerceRepository";
+import { DEMO_COUPONS, DEMO_SITE_CONFIG } from "@/demo/siteConfig";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Bag — Beauty Boutique" }] }),
@@ -13,12 +13,37 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { items, setQty, remove, subtotal, mrpTotal } = useCart();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const [coupon, setCoupon] = useState<string>("");
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [isValidating, setIsValidating] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || subtotal <= 0) return;
+    const pendingCode = window.sessionStorage.getItem("beauty_boutique_pending_coupon");
+    if (!pendingCode) return;
+    setCoupon(pendingCode);
+    setIsValidating(true);
+    void commerceRepository
+      .validateCoupon(pendingCode, subtotal)
+      .then((result) => {
+        setCouponDiscount(result.discount);
+        setCouponApplied(true);
+        setCouponError("");
+      })
+      .catch((error: unknown) => {
+        setCouponApplied(false);
+        setCouponDiscount(0);
+        setCouponError(
+          error instanceof Error ? error.message : "This demo coupon could not be applied.",
+        );
+      })
+      .finally(() => {
+        setIsValidating(false);
+        window.sessionStorage.removeItem("beauty_boutique_pending_coupon");
+      });
+  }, [subtotal]);
 
   async function applyCoupon() {
     const code = coupon.trim();
@@ -26,11 +51,11 @@ function CartPage() {
     setIsValidating(true);
     setCouponError("");
     try {
-      const result = await couponsApi.validate(code, subtotal);
+      const result = await commerceRepository.validateCoupon(code, subtotal);
       setCouponDiscount(result.discount);
       setCouponApplied(true);
     } catch (err: unknown) {
-      setCouponError(getApiErrorMessage(err, "Invalid coupon code"));
+      setCouponError(err instanceof Error ? err.message : "Invalid coupon code");
       setCouponApplied(false);
       setCouponDiscount(0);
     } finally {
@@ -39,18 +64,16 @@ function CartPage() {
   }
 
   function goToCheckout() {
-    sessionStorage.setItem("checkout_coupon", couponApplied ? coupon : "");
-    sessionStorage.setItem("checkout_discount", String(couponDiscount));
-    if (isAuthenticated) {
-      navigate({ to: "/checkout" });
-    } else {
-      navigate({ to: "/sign-in", search: { next: "/checkout" } });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("checkout_coupon", couponApplied ? coupon : "");
+      window.sessionStorage.setItem("checkout_discount", String(couponDiscount));
     }
+    navigate({ to: "/checkout" });
   }
 
   const savings = mrpTotal - subtotal;
-  const freeShipping = subtotal >= 299;
-  const shippingAmount = freeShipping ? 0 : 40;
+  const freeShipping = subtotal >= DEMO_SITE_CONFIG.freeShippingThreshold;
+  const shippingAmount = freeShipping ? 0 : DEMO_SITE_CONFIG.standardShippingFee;
   const total = subtotal + shippingAmount - couponDiscount;
 
   if (!items.length) {
@@ -104,7 +127,7 @@ function CartPage() {
       </div>
       {savings + couponDiscount > 0 && (
         <div className="mt-3 rounded-lg bg-[#EBF5E0] px-3 py-2 text-xs font-semibold text-[#59A30E]">
-          🎉 You save ₹{savings + couponDiscount} on this order!
+          You save ₹{savings + couponDiscount} in this demo order.
         </div>
       )}
       <button
@@ -115,7 +138,7 @@ function CartPage() {
       </button>
       <div className="mt-3 flex items-center justify-center gap-1 text-[10px] text-[#727272]">
         <Truck className="h-3 w-3" />
-        <span>Safe & Secure Payments</span>
+        <span>Demo checkout · no payment is collected</span>
       </div>
     </div>
   );
@@ -137,14 +160,19 @@ function CartPage() {
             <div className="flex items-center gap-2 text-xs text-[#727272] mb-1.5">
               <Truck className="h-3.5 w-3.5 text-[#00AFEF]" />
               <span>
-                Add items worth <strong className="text-[#1D1D1D]">₹{299 - subtotal}</strong> more
-                for FREE delivery
+                Add items worth{" "}
+                <strong className="text-[#1D1D1D]">
+                  ₹{DEMO_SITE_CONFIG.freeShippingThreshold - subtotal}
+                </strong>{" "}
+                more for FREE delivery
               </span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-[#E6E8E7]">
               <div
                 className="h-1.5 rounded-full bg-[#00AFEF] transition-all"
-                style={{ width: `${Math.min((subtotal / 299) * 100, 100)}%` }}
+                style={{
+                  width: `${Math.min((subtotal / DEMO_SITE_CONFIG.freeShippingThreshold) * 100, 100)}%`,
+                }}
               />
             </div>
           </div>
@@ -155,7 +183,7 @@ function CartPage() {
           <div className="flex flex-col gap-3">
             {items.map((i) => (
               <div
-                key={i.product.id}
+                key={`${i.product.id}-${i.variant?.id ?? "default"}`}
                 className="flex gap-3 rounded-2xl border border-[#E6E8E7] bg-white p-3"
               >
                 <Link to="/product/$id" params={{ id: i.product.id }}>
@@ -178,20 +206,26 @@ function CartPage() {
                   </Link>
                   <div className="mt-1 flex items-baseline gap-1.5">
                     <span className="text-sm font-extrabold text-[#1D1D1D]">
-                      ₹{i.product.sale_price ?? i.product.price ?? 0}
+                      ₹
+                      {i.variant?.sale_price ??
+                        i.product.sale_price ??
+                        i.variant?.price ??
+                        i.product.price ??
+                        0}
                     </span>
-                    {i.product.sale_price &&
-                      i.product.price &&
-                      i.product.price > i.product.sale_price && (
+                    {(i.variant?.sale_price ?? i.product.sale_price) &&
+                      (i.variant?.price ?? i.product.price) &&
+                      (i.variant?.price ?? i.product.price ?? 0) >
+                        (i.variant?.sale_price ?? i.product.sale_price ?? 0) && (
                         <span className="text-[11px] text-[#727272] line-through">
-                          ₹{i.product.price}
+                          ₹{i.variant?.price ?? i.product.price}
                         </span>
                       )}
                   </div>
                   <div className="mt-2 flex items-center justify-between">
                     <div className="flex items-center gap-0 rounded-lg border border-[#E6E8E7] overflow-hidden">
                       <button
-                        onClick={() => setQty(i.product.id, i.qty - 1)}
+                        onClick={() => setQty(i.product.id, i.qty - 1, i.variant?.id)}
                         className="grid h-8 w-8 place-items-center text-[#727272] hover:bg-[#F5F5F5]"
                       >
                         <Minus className="h-3 w-3" />
@@ -200,14 +234,14 @@ function CartPage() {
                         {i.qty}
                       </span>
                       <button
-                        onClick={() => setQty(i.product.id, i.qty + 1)}
+                        onClick={() => setQty(i.product.id, i.qty + 1, i.variant?.id)}
                         className="grid h-8 w-8 place-items-center text-[#727272] hover:bg-[#F5F5F5]"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
                     <button
-                      onClick={() => remove(i.product.id)}
+                      onClick={() => remove(i.product.id, i.variant?.id)}
                       aria-label="Remove"
                       className="text-[#F04438] hover:opacity-70"
                     >
