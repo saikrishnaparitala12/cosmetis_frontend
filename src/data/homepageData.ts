@@ -21,7 +21,7 @@ export interface HomeCategoryTab {
 }
 
 export const HOME_CATEGORY_TABS: HomeCategoryTab[] = [
-  { id: "sale", label: "B1G1 Sale", route: "/offers", group: "sale" },
+  { id: "sale", label: "Bestseller", route: "/offers", group: "sale" },
   { id: "lip-balm", label: "Lip Balm", route: "/category/lip-balm", group: "lip-balm" },
   { id: "face", label: "Face", route: "/category/skin", group: "skin" },
   { id: "baby", label: "Baby", route: "/category/mom-baby", group: "baby" },

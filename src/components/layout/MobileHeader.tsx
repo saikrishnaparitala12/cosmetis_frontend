@@ -64,7 +64,7 @@ function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number]
     return (
       <a
         href={category.route}
-        className="shrink-0 border-b-2 border-transparent px-3 py-2 text-base font-semibold text-[#1D1D1D] transition hover:border-[#00AEEF] hover:text-[#008BC3]"
+        className="shrink-0 border-b-2 border-transparent px-2 py-1.5 text-sm font-semibold text-[#1D1D1D] transition hover:border-[#00AEEF] hover:text-[#008BC3]"
       >
         {category.label}
       </a>
@@ -101,10 +101,10 @@ function MegaMenu({ category }: { category: (typeof HOME_NAV_CATEGORIES)[number]
             setPinnedOpen(false);
           }
         }}
-        className={`flex items-center gap-1 border-b-2 px-3 py-2 text-base font-semibold transition ${open ? "border-[#00AEEF] text-[#008BC3]" : "border-transparent text-[#1D1D1D] hover:text-[#008BC3]"}`}
+        className={`flex items-center gap-1 border-b-2 px-2 py-1.5 text-sm font-semibold transition ${open ? "border-[#00AEEF] text-[#008BC3]" : "border-transparent text-[#1D1D1D] hover:text-[#008BC3]"}`}
       >
         {category.label}
-        <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div
@@ -293,14 +293,14 @@ export function MobileHeader() {
         <div className="hidden border-t border-[#E5E5E5] md:block">
           <nav
             aria-label="Shop categories"
-            className="mx-auto flex min-h-12 max-w-[1280px] flex-wrap items-center gap-1 overflow-visible px-3 py-1 lg:px-6"
+            className="mx-auto flex min-h-10 max-w-[1280px] flex-wrap items-center gap-0.5 overflow-visible px-3 py-0.5 lg:px-6"
           >
             {HOME_NAV_CATEGORIES.map((category) => (
               <MegaMenu key={category.id} category={category} />
             ))}
             <Link
               to="/categories"
-              className="ml-auto shrink-0 px-3 py-2 text-base font-semibold text-[#1D1D1D] hover:text-[#008BC3]"
+              className="ml-auto shrink-0 px-2 py-1.5 text-sm font-semibold text-[#1D1D1D] hover:text-[#008BC3]"
             >
               All Categories
             </Link>

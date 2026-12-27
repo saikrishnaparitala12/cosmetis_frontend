@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { ChevronRight, Leaf, Sparkles, TrendingUp, Tag } from "lucide-react";
-import { GoodnessSketchIcon, CategorySketchIcon } from "@/components/layout/CategorySketchIcon";
+import { useState, type ReactNode } from "react";
+import { ChevronRight, Leaf } from "lucide-react";
+import type { Product } from "@/lib/api/products";
+import {
+  BestsellerIcon,
+  CategorySketchIcon,
+  GoodnessSketchIcon,
+} from "@/components/layout/CategorySketchIcon";
 import { BannerCarousel } from "@/features/banners/BannerCarousel";
 import { ProductCarousel } from "@/features/products/components/ProductCarousel";
 import { commerceRepository } from "@/demo/commerceRepository";
@@ -31,8 +36,185 @@ const GOODNESS = [
   { icon: "made-in-india", label: "Original artwork" },
 ] as const;
 
+type ProductSubcategoryIcon = {
+  slug: string;
+  label: string;
+  icon: string;
+  searchTerms: string[];
+};
+
+const FACE_SUBCATEGORIES: ProductSubcategoryIcon[] = [
+  {
+    slug: "face-wash",
+    label: "Face Wash",
+    icon: "/mock/images/face-wash-icon.svg",
+    searchTerms: ["face wash", "cleanser"],
+  },
+  {
+    slug: "sunscreen",
+    label: "Sunscreen",
+    icon: "/mock/images/sunscreen-icon.svg",
+    searchTerms: ["sunscreen", "sun screen", "spf"],
+  },
+  {
+    slug: "face-mask",
+    label: "Face Mask",
+    icon: "/mock/images/face-mask-icon.svg",
+    searchTerms: ["face mask", "mask"],
+  },
+  {
+    slug: "face-cream",
+    label: "Face Cream",
+    icon: "/mock/images/face-cream-icon.svg",
+    searchTerms: ["face cream"],
+  },
+  {
+    slug: "face-serum",
+    label: "Face Serum",
+    icon: "/mock/images/face-serum-icon.svg",
+    searchTerms: ["face serum", "serum"],
+  },
+  {
+    slug: "face-scrub",
+    label: "Face Scrub",
+    icon: "/mock/images/face-scrub-icon.svg",
+    searchTerms: ["face scrub", "scrub"],
+  },
+  {
+    slug: "face-moisturizer",
+    label: "Moisturizer",
+    icon: "/mock/images/face-moisturizer-icon.svg",
+    searchTerms: ["face moisturizer", "moisturizer", "moisturiser"],
+  },
+];
+
+const BABY_SUBCATEGORIES: ProductSubcategoryIcon[] = [
+  {
+    slug: "baby-wash",
+    label: "Baby Wash",
+    icon: "/mock/images/baby-wash-icon.svg",
+    searchTerms: ["baby wash"],
+  },
+  {
+    slug: "baby-shampoo",
+    label: "Baby Shampoo",
+    icon: "/mock/images/baby-shampoo-icon.svg",
+    searchTerms: ["baby shampoo"],
+  },
+  {
+    slug: "baby-soap",
+    label: "Baby Soap",
+    icon: "/mock/images/baby-soap-icon.svg",
+    searchTerms: ["baby soap"],
+  },
+  {
+    slug: "baby-lotion",
+    label: "Baby Body Lotion",
+    icon: "/mock/images/baby-body-lotion-icon.svg",
+    searchTerms: ["baby body lotion", "baby lotion", "body lotion"],
+  },
+  {
+    slug: "baby-oil",
+    label: "Baby Oil",
+    icon: "/mock/images/baby-oil-icon.svg",
+    searchTerms: ["baby oil"],
+  },
+];
+
+function SectionHeading({
+  title,
+  icon,
+  action,
+  subtitle,
+}: {
+  title: ReactNode;
+  icon: ReactNode;
+  action?: ReactNode;
+  subtitle?: string;
+}) {
+  return (
+    <div className="mb-3 flex flex-col items-center px-4 text-center sm:px-0">
+      <h2 className="font-heading text-xl font-bold leading-tight text-[#1D1D1D] sm:text-2xl lg:text-[28px]">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#666] sm:text-sm">
+          {subtitle}
+        </p>
+      )}
+      <div className="mt-2 flex justify-center">{icon}</div>
+      {action && <div className="mt-1">{action}</div>}
+    </div>
+  );
+}
+
+function SubcategoryIcons({
+  categories,
+  selectedSlug,
+  onSelect,
+  ariaLabel,
+}: {
+  categories: ProductSubcategoryIcon[];
+  selectedSlug: string | null;
+  onSelect: (slug: string | null) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className="scrollbar-none flex max-w-full items-start gap-2 overflow-x-auto px-1 pb-1 sm:justify-center sm:gap-4"
+    >
+      {categories.map((category) => {
+        const active = selectedSlug === category.slug;
+        return (
+          <button
+            key={category.slug}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(active ? null : category.slug)}
+            className={`flex w-[68px] shrink-0 flex-col items-center gap-1 rounded-lg px-1 py-1 text-center transition ${active ? "bg-[#EAF7FC] text-[#007DAA] ring-1 ring-[#00AEEF]" : "text-[#444] hover:bg-[#F6F7F7]"}`}
+          >
+            <img
+              src={category.icon}
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-auto object-contain"
+            />
+            <span className="text-[10px] font-semibold leading-tight">{category.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function filterBySubcategory(
+  products: Product[],
+  selectedCategory: ProductSubcategoryIcon | undefined,
+) {
+  if (!selectedCategory) return products.slice(0, 10);
+
+  return products.filter((product) => {
+    const searchableProductDetails = [
+      product.subcategory_slug,
+      product.subcategory,
+      product.name,
+      product.description,
+      ...(product.tags ?? []),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+      .replaceAll("-", " ");
+    const terms = [selectedCategory.slug.replaceAll("-", " "), ...selectedCategory.searchTerms];
+    return terms.some((term) => searchableProductDetails.includes(term));
+  });
+}
+
 function HomePage() {
   const [selectedTab, setSelectedTab] = useState(HOME_CATEGORY_TABS[0].id);
+  const [selectedFaceSubcategory, setSelectedFaceSubcategory] = useState<string | null>(null);
   const bannersQuery = useQuery({
     queryKey: ["home-banners"],
     queryFn: commerceRepository.getBanners,
@@ -41,11 +223,6 @@ function HomePage() {
   const productsQuery = useQuery({
     queryKey: ["home-products"],
     queryFn: commerceRepository.getProducts,
-    staleTime: Infinity,
-  });
-  const offersQuery = useQuery({
-    queryKey: ["home-offers"],
-    queryFn: commerceRepository.getOffers,
     staleTime: Infinity,
   });
   const products = productsQuery.data ?? [];
@@ -62,7 +239,28 @@ function HomePage() {
     .sort((a, b) => (b.sale_price ?? 0) / (b.price ?? 1) - (a.sale_price ?? 0) / (a.price ?? 1))
     .slice(0, 10);
   const byCategory = (slug: string) => products.filter((p) => p.category === slug).slice(0, 10);
-  const facePicks = byCategory("skin");
+  const facePicks = products.filter((product) => product.category === "skin");
+  const selectedFaceCategory = FACE_SUBCATEGORIES.find(
+    (category) => category.slug === selectedFaceSubcategory,
+  );
+  const filteredFacePicks = selectedFaceCategory
+    ? facePicks.filter((product) => {
+        const searchableProductDetails = [
+          product.subcategory_slug,
+          product.subcategory,
+          product.name,
+          product.description,
+          ...(product.tags ?? []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .replaceAll("-", " ");
+        return selectedFaceCategory.searchTerms.some((term) =>
+          searchableProductDetails.includes(term),
+        );
+      })
+    : facePicks.slice(0, 10);
   const hairPicks = byCategory("hair");
   const babyPicks = byCategory("mom-baby");
   const makeupPicks = byCategory("makeup");
@@ -107,7 +305,7 @@ function HomePage() {
         <div
           role="tablist"
           aria-label="Shop popular product collections"
-          className="scrollbar-none mx-auto mt-4 flex snap-x snap-mandatory gap-0 overflow-x-auto px-0 pb-2 sm:mt-5 sm:justify-center sm:gap-5 lg:gap-4"
+          className="scrollbar-none mx-auto mt-4 flex snap-x snap-mandatory gap-0 overflow-x-auto px-0 pb-2 sm:mt-5 sm:justify-center sm:gap-3"
         >
           {HOME_CATEGORY_TABS.map((tab) => {
             const active = tab.id === selectedTab;
@@ -120,9 +318,13 @@ function HomePage() {
                 aria-selected={active}
                 aria-controls="most-loved-products"
                 onClick={() => setSelectedTab(tab.id)}
-                className={`relative flex min-w-0 basis-1/3 shrink-0 snap-start flex-col items-center gap-1.5 px-1 pb-2 text-center after:absolute after:bottom-0 after:left-2 after:right-2 after:h-1 after:rounded-t-full after:transition-colors sm:min-w-[96px] sm:basis-auto ${active ? "after:bg-[#00AEEF]" : "after:bg-transparent"}`}
+                className={`relative flex min-w-0 basis-1/4 shrink-0 snap-start flex-col items-center gap-1.5 px-1 pb-2 text-center after:absolute after:bottom-0 after:left-2 after:right-2 after:h-1 after:rounded-t-full after:transition-colors sm:min-w-[96px] sm:basis-auto ${active ? "after:bg-[#00AEEF]" : "after:bg-transparent"}`}
               >
-                <CategorySketchIcon slug={tab.id} name={tab.label} color={iconColor} />
+                {tab.id === "sale" ? (
+                  <BestsellerIcon size={28} />
+                ) : (
+                  <CategorySketchIcon slug={tab.id} name={tab.label} color={iconColor} />
+                )}
                 <span
                   className={`max-w-[92px] text-[11px] font-semibold leading-tight sm:text-xs ${active ? "text-[#1D1D1D]" : "text-[#333333]"}`}
                 >
@@ -215,17 +417,19 @@ function HomePage() {
             </div>
           </div>
           <div className="mt-5">
-            <div className="mb-3 flex items-end justify-between px-1">
-              <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-                Deals on customer favourites
-              </h2>
-              <Link
-                to="/offers"
-                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-              >
-                View all offers <ChevronRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            <SectionHeading
+              title="Deals on Customer Favourites"
+              subtitle="Save on the products our customers love most."
+              icon={<CategorySketchIcon slug="sale" name="Offers" color="#E53935" size={32} />}
+              action={
+                <Link
+                  to="/offers"
+                  className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+                >
+                  View all offers <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              }
+            />
             <ProductCarousel products={salePicks} label="Special offer products" />
           </div>
         </section>
@@ -237,17 +441,19 @@ function HomePage() {
           aria-label="Bestselling products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Bestsellers
-            </h2>
-            <Link
-              to="/all-products"
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              View all <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our Bestsellers"
+            subtitle="Formulated with love and the goodness of natural ingredients."
+            icon={<BestsellerIcon size={32} />}
+            action={
+              <Link
+                to="/all-products"
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                View all <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={bestsellers} label="Bestselling products" />
         </section>
       )}
@@ -258,17 +464,26 @@ function HomePage() {
           aria-label="New launches"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="flex items-center gap-1.5 font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              <Sparkles className="h-4 w-4 text-[#F5A623]" /> New Launches
-            </h2>
-            <Link
-              to="/all-products"
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              View all <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our New Launches"
+            subtitle="Discover the latest additions to your beauty routine."
+            icon={
+              <CategorySketchIcon
+                slug="new-launch"
+                name="New Launch"
+                color="#F5A623"
+                size={32}
+              />
+            }
+            action={
+              <Link
+                to="/all-products"
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                View all <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={newLaunches} label="New launch products" />
         </section>
       )}
@@ -279,19 +494,39 @@ function HomePage() {
           aria-label="Face care products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Face Care
-            </h2>
-            <Link
-              to="/category/$slug"
-              params={{ slug: "skin" }}
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              Shop face care <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <ProductCarousel products={facePicks} label="Face care products" />
+          <SectionHeading
+            title="Our Face Bestsellers"
+            subtitle="Formulated with love and the goodness of natural ingredients"
+            icon={
+              <FaceSubcategoryIcons
+                selectedSlug={selectedFaceSubcategory}
+                onSelect={setSelectedFaceSubcategory}
+              />
+            }
+            action={
+              <Link
+                to="/category/$slug"
+                params={{ slug: "skin" }}
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                Shop face care <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+          {filteredFacePicks.length ? (
+            <ProductCarousel
+              products={filteredFacePicks}
+              label={
+                selectedFaceCategory
+                  ? `${selectedFaceCategory.label} products`
+                  : "Face care products"
+              }
+            />
+          ) : (
+            <p className="px-4 py-3 text-center text-sm text-[#666] sm:px-0">
+              No {selectedFaceCategory?.label.toLowerCase()} products are available right now.
+            </p>
+          )}
         </section>
       )}
 
@@ -301,18 +536,20 @@ function HomePage() {
           aria-label="Hair care products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Hair Care
-            </h2>
-            <Link
-              to="/category/$slug"
-              params={{ slug: "hair" }}
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              Shop hair care <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our Hair Bestsellers"
+            subtitle="Formulated with love and the goodness of natural ingredients"
+            icon={<CategorySketchIcon slug="hair" name="Hair" color="#008BC3" size={32} />}
+            action={
+              <Link
+                to="/category/$slug"
+                params={{ slug: "hair" }}
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                Shop hair care <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={hairPicks} label="Hair care products" />
         </section>
       )}
@@ -323,18 +560,20 @@ function HomePage() {
           aria-label="Baby care products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Baby Care
-            </h2>
-            <Link
-              to="/category/$slug"
-              params={{ slug: "mom-baby" }}
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              Shop baby care <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our Baby Care Bestsellers"
+            subtitle="Gentle everyday care made with love and the goodness of natural ingredients."
+            icon={<CategorySketchIcon slug="baby" name="Baby" color="#008BC3" size={32} />}
+            action={
+              <Link
+                to="/category/$slug"
+                params={{ slug: "mom-baby" }}
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                Shop baby care <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={babyPicks} label="Baby care products" />
         </section>
       )}
@@ -345,16 +584,22 @@ function HomePage() {
           aria-label="Makeup products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">Makeup</h2>
-            <Link
-              to="/category/$slug"
-              params={{ slug: "makeup" }}
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              Shop makeup <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our Makeup Bestsellers"
+            subtitle="Beauty essentials made with love and the goodness of natural ingredients."
+            icon={
+              <CategorySketchIcon slug="makeup" name="Makeup" color="#008BC3" size={32} />
+            }
+            action={
+              <Link
+                to="/category/$slug"
+                params={{ slug: "makeup" }}
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                Shop makeup <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={makeupPicks} label="Makeup products" />
         </section>
       )}
@@ -365,18 +610,30 @@ function HomePage() {
           aria-label="Body care products"
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
-          <div className="mb-3 flex items-center justify-between px-4 sm:px-0">
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Body & Fragrance
-            </h2>
-            <Link
-              to="/category/$slug"
-              params={{ slug: "bath-body" }}
-              className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
-            >
-              Shop body care <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeading
+            title="Our Body & Fragrance Bestsellers"
+            subtitle="Everyday care and fragrance with the goodness of natural ingredients."
+            icon={
+              <span className="flex items-center gap-2">
+                <CategorySketchIcon slug="body" name="Body" color="#008BC3" size={32} />
+                <CategorySketchIcon
+                  slug="fragrance"
+                  name="Fragrance"
+                  color="#008BC3"
+                  size={32}
+                />
+              </span>
+            }
+            action={
+              <Link
+                to="/category/$slug"
+                params={{ slug: "bath-body" }}
+                className="flex items-center gap-0.5 text-xs font-bold text-[#008BC3] hover:underline"
+              >
+                Shop body care <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
           <ProductCarousel products={bodyPicks} label="Body care products" />
         </section>
       )}
@@ -386,19 +643,16 @@ function HomePage() {
         aria-label="Featured ingredients"
         className="mx-auto max-w-[1190px] px-3 pb-2 pt-8 sm:px-4 sm:pt-10"
       >
-        <div className="mb-3 flex items-end justify-between px-1">
-          <div>
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Featured Ingredients
-            </h2>
-            <p className="mt-1 text-[10px] text-[#777]">
-              Ingredient collections in the demo catalogue
-            </p>
-          </div>
-          <Link to="/all-products" className="text-xs font-bold text-[#008BC3] hover:underline">
-            View all
-          </Link>
-        </div>
+        <SectionHeading
+          title="Our Featured Ingredients"
+          subtitle="Discover the natural ingredients behind your everyday essentials."
+          icon={<Leaf className="h-8 w-8 text-[#4D6250]" />}
+          action={
+            <Link to="/all-products" className="text-xs font-bold text-[#008BC3] hover:underline">
+              View all
+            </Link>
+          }
+        />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {ingredientCollections.map(({ ingredient, products: picks }) => (
             <Link
@@ -427,38 +681,6 @@ function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* Combo offers */}
-      {offersQuery.data && offersQuery.data.length > 0 && (
-        <section
-          aria-label="Combo offers"
-          className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
-        >
-          <div className="mb-3 flex items-center gap-2 px-4 sm:px-0">
-            <Tag className="h-4 w-4 text-[#E53935]" />
-            <h2 className="font-heading text-base font-bold text-[#1D1D1D] sm:text-lg">
-              Combo Offers
-            </h2>
-          </div>
-          <div className="grid gap-3 px-3 sm:grid-cols-3 sm:px-0">
-            {offersQuery.data.slice(0, 3).map((offer) => (
-              <Link
-                key={offer.id}
-                to="/offers"
-                className="group rounded-xl border border-[#E4E4E4] bg-[#F6F7F7] p-4 transition hover:border-[#00AEEF] hover:shadow-sm"
-              >
-                <p className="text-xs font-bold text-[#E53935]">{offer.label}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#555555]">
-                  {offer.description}
-                </p>
-                <span className="mt-3 inline-flex items-center gap-0.5 text-[11px] font-bold text-[#008BC3] group-hover:underline">
-                  View offer <ChevronRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       {secondaryBanner && (
         <section
