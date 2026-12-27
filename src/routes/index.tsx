@@ -215,6 +215,7 @@ function filterBySubcategory(
 function HomePage() {
   const [selectedTab, setSelectedTab] = useState(HOME_CATEGORY_TABS[0].id);
   const [selectedFaceSubcategory, setSelectedFaceSubcategory] = useState<string | null>(null);
+  const [selectedBabySubcategory, setSelectedBabySubcategory] = useState<string | null>(null);
   const bannersQuery = useQuery({
     queryKey: ["home-banners"],
     queryFn: commerceRepository.getBanners,
@@ -243,26 +244,13 @@ function HomePage() {
   const selectedFaceCategory = FACE_SUBCATEGORIES.find(
     (category) => category.slug === selectedFaceSubcategory,
   );
-  const filteredFacePicks = selectedFaceCategory
-    ? facePicks.filter((product) => {
-        const searchableProductDetails = [
-          product.subcategory_slug,
-          product.subcategory,
-          product.name,
-          product.description,
-          ...(product.tags ?? []),
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase()
-          .replaceAll("-", " ");
-        return selectedFaceCategory.searchTerms.some((term) =>
-          searchableProductDetails.includes(term),
-        );
-      })
-    : facePicks.slice(0, 10);
+  const filteredFacePicks = filterBySubcategory(facePicks, selectedFaceCategory);
   const hairPicks = byCategory("hair");
-  const babyPicks = byCategory("mom-baby");
+  const babyPicks = products.filter((product) => product.category === "mom-baby");
+  const selectedBabyCategory = BABY_SUBCATEGORIES.find(
+    (category) => category.slug === selectedBabySubcategory,
+  );
+  const filteredBabyPicks = filterBySubcategory(babyPicks, selectedBabyCategory);
   const makeupPicks = byCategory("makeup");
   const bodyPicks = byCategory("bath-body").concat(byCategory("fragrance")).slice(0, 10);
   const featuredBanner = bannersQuery.data?.[0];
@@ -498,9 +486,11 @@ function HomePage() {
             title="Our Face Bestsellers"
             subtitle="Formulated with love and the goodness of natural ingredients"
             icon={
-              <FaceSubcategoryIcons
+              <SubcategoryIcons
+                categories={FACE_SUBCATEGORIES}
                 selectedSlug={selectedFaceSubcategory}
                 onSelect={setSelectedFaceSubcategory}
+                ariaLabel="Filter face bestsellers by product type"
               />
             }
             action={
@@ -561,9 +551,20 @@ function HomePage() {
           className="mx-auto max-w-[1190px] px-0 pb-2 pt-8 sm:px-4 sm:pt-10"
         >
           <SectionHeading
-            title="Our Baby Care Bestsellers"
-            subtitle="Gentle everyday care made with love and the goodness of natural ingredients."
-            icon={<CategorySketchIcon slug="baby" name="Baby" color="#008BC3" size={32} />}
+            title={
+              <>
+                Our <strong className="font-extrabold">Baby</strong> Bestsellers
+              </>
+            }
+            subtitle="Give your little one the care they deserve"
+            icon={
+              <SubcategoryIcons
+                categories={BABY_SUBCATEGORIES}
+                selectedSlug={selectedBabySubcategory}
+                onSelect={setSelectedBabySubcategory}
+                ariaLabel="Filter baby bestsellers by product type"
+              />
+            }
             action={
               <Link
                 to="/category/$slug"
@@ -574,7 +575,18 @@ function HomePage() {
               </Link>
             }
           />
-          <ProductCarousel products={babyPicks} label="Baby care products" />
+          {filteredBabyPicks.length ? (
+            <ProductCarousel
+              products={filteredBabyPicks}
+              label={
+                selectedBabyCategory ? `${selectedBabyCategory.label} products` : "Baby care products"
+              }
+            />
+          ) : (
+            <p className="px-4 py-3 text-center text-sm text-[#666] sm:px-0">
+              No {selectedBabyCategory?.label.toLowerCase()} products are available right now.
+            </p>
+          )}
         </section>
       )}
 
